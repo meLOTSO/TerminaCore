@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TerminaCore.DOMCore.Abstract;
 using TerminaCore.DOMCore.Enums;
 
@@ -62,9 +63,9 @@ public class StyleConfiguration
         while (queue.TryDequeue(out ModelNode? node))
         {
             node.Style.Update();
-            foreach (var child in node.Childs)
+            for (int i = 0; i < node.Childs.Count; i++)
             {
-                queue.Enqueue(child);
+                queue.Enqueue(node.Childs[i]);
             }
         }
     }
@@ -77,11 +78,13 @@ public class StyleConfiguration
     {
         switch (this.Display)
         {
-            case Display.Block: UpdateDisplayBlock(); break;
-            case Display.Inline: UpdateDisplayInline(); break;
+            case Display.Block:
             case Display.Flex:
             case Display.Grid:
                 UpdateDisplayBlock();
+                break;
+            case Display.Inline:
+                UpdateDisplayInline();
                 break;
         }
     }
@@ -111,12 +114,13 @@ public class StyleConfiguration
 
         if (prev.Style.Display == Display.Inline)
         {
-            strideY = -1;
+            strideY = parentY;
             for (int i = _node.Index - 1; i >= 0; i--)
             {
-                if (_node.Neighbors[i].Style.Display == Display.Inline)
+                var neighbor = _node.Neighbors[i];
+                if (neighbor.Style.Display == Display.Inline)
                 {
-                    strideY = Math.Max(strideY, _node.Neighbors[i].Texture.Y + _node.Neighbors[i].Texture.Height + gapY);
+                    strideY = Math.Max(strideY, neighbor.Texture.Y + neighbor.Texture.Height + gapY);
                 }
                 else break;
             }
@@ -164,7 +168,7 @@ public class StyleConfiguration
 
     #region Обновление стилей Position { Absolute, Relative, Fixed }
 
-    public void UpdatePosition()
+    private void UpdatePosition()
     {
         switch (this.Position)
         {
@@ -185,14 +189,18 @@ public class StyleConfiguration
 
     #region Обновление стилей Flex
 
-    public void UpdateFlexStyle()
+    private void UpdateFlexStyle()
     {
         if (_node.Parent is null || _node.Parent.Style.Display != Display.Flex) return;
 
         var parent = _node.Parent;
-        var items = parent.Childs;
+
+        // Берем только relative элементы для раскладки
+        var items = parent.Childs.Where(n => n.Style.Position == Enums.Position.Relative).ToList();
         int count = items.Count;
-        int currIndex = _node.Index;
+
+        // КРИТИЧЕСКИЙ ФИКС: находим индекс узла именно внутри отфильтрованного списка
+        int currIndex = items.IndexOf(_node);
         if (count == 0 || currIndex < 0) return;
 
         int parentWidth = parent.Texture.Width;
@@ -336,7 +344,7 @@ public class StyleConfiguration
 
     #region Применение стилей Grid
 
-    public void UpdateGridStyle()
+    private void UpdateGridStyle()
     {
         if (_node.Parent is null || _node.Parent.Style.Display != Display.Grid) return;
 
@@ -345,11 +353,14 @@ public class StyleConfiguration
         int gridCols = parent.Style.GridColumns;
         int gapX = parent.Style.GapX;
         int gapY = parent.Style.GapY;
-        var childs = parent.Childs;
-        int totalChildren = childs.Count;
-        int index = _node.Index;
 
-        if (gridCols < 1 || gridRows < 1 || index < 0) return;
+        var childs = parent.Childs.Where(n => n.Style.Position == Enums.Position.Relative).ToList();
+        int totalChildren = childs.Count;
+
+        // КРИТИЧЕСКИЙ ФИКС: индекс в отфильтрованном списке
+        int index = childs.IndexOf(_node);
+
+        if (gridCols < 1 || gridRows < 1 || index < 0 || totalChildren == 0) return;
 
         Span<int> maxColWidth = stackalloc int[gridCols];
         Span<int> maxRowHeight = stackalloc int[gridRows];
@@ -390,7 +401,7 @@ public class StyleConfiguration
 
     #region Применение стилей
 
-    public void ApplyXYUpdate()
+    private void ApplyXYUpdate()
     {
         if (Position == Enums.Position.Absolute)
         {

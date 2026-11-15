@@ -54,8 +54,8 @@ public class MenuEnvironment : GameEnvironmentBase, IDrawable, IControl
         // Radio
         string[] btns = new string[3] { "[ ] New Game".PadRight(12), "[ ] Load".PadRight(12), "[ ] Exit".PadRight(12) };
 
-        Radio.AddButton(btns[0], () => context.SetState("new_game"));
-        Radio.AddButton(btns[1], () => context.SetState("load"));
+        Radio.AddButton(btns[0], () => context.SetState(GameState.NewGame));
+        Radio.AddButton(btns[1], () => context.SetState(GameState.Load));
         Radio.AddButton(btns[2], () => context.Stop());
 
         Radio.OnButtonFocusIn += (btn, i) =>

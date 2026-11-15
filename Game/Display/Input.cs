@@ -13,7 +13,7 @@ using TerminaCore.Graphics.Style;
 
 namespace Game.Display;
 
-public class InputText : IInput, IDrawable, IUpdateable, IControl
+public class Input : IInput, IDrawable, IUpdateable, IControl
 {
     private int _currIndex = 0;
     private Tools.Timer _timer;
@@ -28,7 +28,7 @@ public class InputText : IInput, IDrawable, IUpdateable, IControl
     public ConsoleColor? DisableCharBgColor { get; set; }
     public float ShowCharTime { get; set; } = 0.51f;
     public float DisableCharTime { get; set; } = 0.51f;
-    public StringBuilder Input { get; }
+    public StringBuilder InputStringBuilder { get; }
     public string Label { get; }
     public int MaxLength { get; }
     public bool ShowLabel { get; set; } = true;
@@ -36,20 +36,28 @@ public class InputText : IInput, IDrawable, IUpdateable, IControl
     public int InputMargin { get; set; } = 1;
     public PositionOverEntity LabelPosition { get; set; } = PositionOverEntity.None;
 
-    public InputText(string labelText, int maxLength)
+    public Input(string labelText, int maxLength)
     {
         MaxLength = maxLength;
         InputTexture = new Texture(maxLength, 1);
         LabelTexture = new Texture(labelText);
         LabelTexture.IgnoreSet.Clear();
         Label = labelText;
-        Input = new StringBuilder();
+        InputStringBuilder = new StringBuilder();
 
         _timer = new Tools.Timer(DisableCharTime);
         ResetCurrCharBlink();
     }
 
-    public string GetText() => Input.ToString().Trim();
+    public string GetText() => InputStringBuilder.ToString().Trim();
+
+    public void Clear()
+    {
+        InputStringBuilder.Clear();
+        _currIndex = 0;
+        UpdateInputText();
+        UpdateCurrentCharIndexTexture();
+    }
 
     #region Игровые методы
 
@@ -90,10 +98,10 @@ public class InputText : IInput, IDrawable, IUpdateable, IControl
 
     public virtual void AddSymbol(char symbol)
     {
-        if (!AviableSymbols.Contains(char.ToLower(symbol)) || _currIndex >= MaxLength || Input.Length >= MaxLength) return;
+        if (!AviableSymbols.Contains(char.ToLower(symbol)) || _currIndex >= MaxLength || InputStringBuilder.Length >= MaxLength) return;
         _currIndex++;
 
-        Input.Insert(_currIndex - 1, symbol);
+        InputStringBuilder.Insert(_currIndex - 1, symbol);
         // InputTexture.Buffer[_currIndex - 1] = symbol;
         UpdateInputText();
         UpdateCurrentCharIndexTexture();
@@ -104,8 +112,8 @@ public class InputText : IInput, IDrawable, IUpdateable, IControl
     {
         if (_currIndex <= 0) return ' ';
         _currIndex--;
-        char c = Input[_currIndex];
-        Input.Remove(_currIndex, 1);
+        char c = InputStringBuilder[_currIndex];
+        InputStringBuilder.Remove(_currIndex, 1);
         // InputTexture.SetSymbol(0, _currIndex, ' ');
         UpdateInputText();
         UpdateCurrentCharIndexTexture();
@@ -124,7 +132,7 @@ public class InputText : IInput, IDrawable, IUpdateable, IControl
 
     public bool StepRight()
     {
-        if (_currIndex >= MaxLength || _currIndex >= Input.Length) return false;
+        if (_currIndex >= MaxLength || _currIndex >= InputStringBuilder.Length) return false;
         _currIndex++;
         UpdateCurrentCharIndexTexture();
         ResetCurrCharBlink();
@@ -135,7 +143,7 @@ public class InputText : IInput, IDrawable, IUpdateable, IControl
     {
         for (int i = 0; i < MaxLength; i++)
         {
-            char c = i < Input.Length ? Input[i] : ' ';
+            char c = i < InputStringBuilder.Length ? InputStringBuilder[i] : ' ';
             InputTexture.SetSymbol(0, i, c);
         }
     }
@@ -197,7 +205,7 @@ public class InputText : IInput, IDrawable, IUpdateable, IControl
     {
         CurrentCharTexture.Y = this.InputTexture!.Y;
         CurrentCharTexture.X = this.InputTexture!.X + _currIndex;
-        CurrentCharTexture.SetSymbol(0, 0, _currIndex < Input.Length ? Input[_currIndex] : ' ');
+        CurrentCharTexture.SetSymbol(0, 0, _currIndex < InputStringBuilder.Length ? InputStringBuilder[_currIndex] : ' ');
     }
 
     private void DisableCurrChar(Tools.Timer timer)

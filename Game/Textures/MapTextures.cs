@@ -38,7 +38,7 @@ public static class MapTextures
 
         return seaTexture;
     }
-    public static Texture GetSea(int width, int height) => GetNoiseTexture(width, height, '~');
+    public static Texture GetSea(int width, int height) => GetNoiseTexture(width, height, ' ');
 
     public static Texture GetGround(int width, int height, char groundChar, ConsoleColor? foregroundColor, ConsoleColor? backgroundColor, int groundSymbolsCount, RenderType renderType, int? startX = null, int? startY = null)
     {

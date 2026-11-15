@@ -13,6 +13,8 @@ public class BankCore
     public ConsoleColor? PositiveIntentionColor { get; set; } = ConsoleColor.Green;
     public ConsoleColor? NegativeIntentionColor { get; set; } = ConsoleColor.DarkYellow;
     public ConsoleColor? NegativeSumColor { get; set; } = ConsoleColor.Red;
+    public event Action? OnIntentionIn;
+    public event Action? OnIntentionOut;
 
     public BankCore()
     {
@@ -24,6 +26,7 @@ public class BankCore
         _isIntention = true;
         _intention += sum;
         UpdateIntention();
+        OnIntentionIn?.Invoke();
     }
 
     public virtual void ApplyIntention()
@@ -39,6 +42,7 @@ public class BankCore
         }
         _intention = 0;
         _sum.ToString().PadLeft(4).AsSpan().CopyTo(this.Texture.Buffer.AsSpan(7));
+        OnIntentionOut?.Invoke();
     }
 
     protected virtual void UpdateIntention()

@@ -1,4 +1,5 @@
-﻿using Game.Environments;
+﻿using Game.Entities.Civilizations;
+using Game.Environments;
 using Game.Environments.DisplayInteractive;
 using TerminaCore.GameCore.Builder;
 using TerminaCore.GameCore.Extensions;
@@ -6,27 +7,37 @@ using TerminaCore.Graphics;
 
 var builder = new GameApplicationBuilder();
 
-builder.Entities.UseEntity<BankCore>();
+builder.Entities.UseEntity<CivilizationsInterface>();
+builder.Entities.UseEntity<MapNode>();
 
-var canvas = builder.Services.AddASCIIGraphic(120, 30, backgroundColor: ConsoleColor.DarkRed);
+builder.Services.AddASCIIGraphic(120, 30, backgroundColor: ConsoleColor.DarkRed);
 builder.Services.AddDOMModel(services => services.GetServiceRequired<Canvas>());
-builder.Services.AddStateMachine(builder =>
+builder.Services.AddStateMachine<GameState>(builder =>
 {
-    builder.AddValueForStates(GameScene.FromGameEnvironment<CursorEnvironment>(), "load");
-    builder.AddValuesForState("menu",
+    builder.AddValuesForState(GameState.Menu,
         GameScene.FromGameEnvironment<MenuEnvironment>(),
         GameScene.FromGameEnvironment<ClockEnvironment>());
-    builder.AddValuesForState("new_game",
-        GameScene.FromGameEnvironment<NewGameEnvironment>());
+
+    builder.AddValueForStates(GameScene.FromGameEnvironment<CursorEnvironment>(), GameState.Load);
+
+    builder.AddValuesForState(GameState.NewGame, GameScene.FromGameEnvironment<NewGameEnvironment>());
+
+    builder.AddValuesForState(GameState.CivilizationMenu, GameScene.FromGameEnvironment<CivilizationMenuEnvironment>());
+
+    builder.AddValuesForState(GameState.CivilizationAttack, GameScene.FromGameEnvironment<CivilizationAttackEnvironment>());
+
+    builder.AddValueForStates(
+        GameScene.FromGameEnvironment<CivilizationsBankEnvironment>(),
+        GameState.CivilizationMenu, GameState.CivilizationAttack, GameState.CivilizationBuild, GameState.CivilizationAddEntity, GameState.HeroStep);
 });
 
 var app = builder.Build();
 
 app.UseASCIIGraphic();
-app.UseStateMachine();
+app.UseStateMachine<GameState>();
 app.UseDOMModel();
 
-app.SetState("menu");
+app.SetState(GameState.Menu);
 
 app.Run();
 

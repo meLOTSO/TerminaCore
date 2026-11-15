@@ -2,12 +2,26 @@ namespace TerminaCore.EntityCore;
 
 public class EntityBag
 {
-    public object? Entity { get; set; }
-    public bool Released { get; set; }
+    private object? _entityObject;
 
-    public EntityBag(object? entity, bool released)
+    public event Action<object?>? OnEntityChanged;
+    public Type EntityType { get; set; }
+    public object? EntityObject
     {
-        Entity = entity;
-        Released = released;
+        get => _entityObject;
+        set
+        {
+            if (ReferenceEquals(_entityObject, value)) return;
+            _entityObject = value;
+            OnEntityChanged?.Invoke(_entityObject);
+        }
     }
+
+    public EntityBag(Type entityType, object? entityObject)
+    {
+        EntityType = entityType;
+        _entityObject = entityObject;
+    }
+
+    public bool IsReleased() => EntityObject is not null;
 }

@@ -6,27 +6,27 @@ namespace Game.Entities.Civilizations;
 
 public class CivilizationsInterfaceBuilder
 {
-    protected List<Func<CivilizationModelBase>> CivilizationModelCreators = [];
+    protected List<CivilizationDescriptor> CivilizationModelCreators = [];
 
-    public void AddCivilization(Func<CivilizationModelBase> civilizationModelCreator)
+    public void AddCivilization(string name, Func<CivilizationModelBase> civilizationModelCreator, ConsoleColor? color)
     {
-        CivilizationModelCreators.Add(civilizationModelCreator);
+        CivilizationModelCreators.Add(new CivilizationDescriptor(name, civilizationModelCreator, color));
     }
 
     public CivilizationsInterface Build()
     {
         int len = Enum.GetValues<CivilizationType>().Length;
         bool[] added = new bool[len];
-        List<CivilizationModelBase> civilizationModels = [];
+        List<CivilizationBag> civilizationModels = [];
         CivilizationModelBase civilizationModel;
         int civTypeIndex;
         foreach (var creator in CivilizationModelCreators)
         {
-            civilizationModel = creator.Invoke();
+            civilizationModel = creator.CivilizationCreator.Invoke();
             civTypeIndex = (int)civilizationModel.CivilizationType;
             if (!added[civTypeIndex])
             {
-                civilizationModels.Add(civilizationModel);
+                civilizationModels.Add(new CivilizationBag(creator.Name, civilizationModel, creator.Color));
                 added[civTypeIndex] = true;
             }
         }

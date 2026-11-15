@@ -8,24 +8,24 @@ using TerminaCore.GameCore.Contexts;
 using TerminaCore.GameCore.Extensions;
 using TerminaCore.Graphics;
 
-public class Option : IOption, IControl, IDrawable
+public class Option<T> : IOption<T>, IControl, IDrawable
 {
-    private readonly List<ISelect> _selects = [];
-    private readonly Indexator<ISelect> _indexator;
+    private readonly List<ISelect<T>> _selects = [];
+    private readonly Indexator<ISelect<T>> _indexator;
     private bool _active = false;
 
     public Texture LabelTexture { get; private set; }
     public int? MaxSelectedSelects { get; set; }
-    public IReadOnlyList<ISelect> Selects => _selects;
+    public IReadOnlyList<ISelect<T>> Selects => _selects;
     public bool ShowSelectedSelects { get; set; } = true;
     public bool IsActive => _active;
 
-    public event Action<ISelect>? OnSelectAdd;
-    public event Action<ISelect>? OnSelectRemove;
-    public event Action<ISelect>? OnSelectActiveIn;
-    public event Action<ISelect>? OnSelectActiveOut;
-    public event Action<ISelect>? OnSelectEnter;
-    public event Action<ISelect>? OnSelectEnterOut;
+    public event Action<ISelect<T>>? OnSelectAdd;
+    public event Action<ISelect<T>>? OnSelectRemove;
+    public event Action<ISelect<T>>? OnSelectActiveIn;
+    public event Action<ISelect<T>>? OnSelectActiveOut;
+    public event Action<ISelect<T>>? OnSelectEnter;
+    public event Action<ISelect<T>>? OnSelectEnterOut;
 
     public ConsoleColor? LabelActiveColor { get; set; } = ConsoleColor.DarkGray;
     public ConsoleColor? LabelActiveBgColor { get; set; }
@@ -42,7 +42,7 @@ public class Option : IOption, IControl, IDrawable
 
     public Option(string label)
     {
-        _indexator = new Indexator<ISelect>(_selects);
+        _indexator = new Indexator<ISelect<T>>(_selects);
         LabelTexture = new Texture(label);
         LabelTexture.IgnoreSet.Clear();
         Close();
@@ -55,6 +55,11 @@ public class Option : IOption, IControl, IDrawable
             select.Texture.ForegroundColor = NonSelectedSelectColor;
             select.Texture.BackgroundColor = NonSelectedSelectBgColor;
         };
+    }
+
+    public IEnumerable<ISelect<T>> GetSelectedSelects()
+    {
+        return _selects.Where(s => s.IsSelected);
     }
 
     public void OnKeyPress(ControlContext controlContext)
@@ -115,17 +120,7 @@ public class Option : IOption, IControl, IDrawable
         LabelTexture.ForegroundColor = LabelActiveColor;
         LabelTexture.BackgroundColor = LabelActiveBgColor;
 
-        _indexator.Reset();
-
-        for (int i = 0; i < _selects.Count; i++)
-        {
-            SelectOutHandler(_selects[i]);
-        }
-
-        if (_selects.Count > 0)
-        {
-            SelectInHandler(_selects[0]);
-        }
+        Reset();
     }
 
     public void Close()
@@ -141,10 +136,25 @@ public class Option : IOption, IControl, IDrawable
         }
     }
 
+    public void Reset()
+    {
+        _indexator.Reset();
+
+        for (int i = 0; i < _selects.Count; i++)
+        {
+            SelectOutHandler(_selects[i]);
+        }
+
+        if (_selects.Count > 0)
+        {
+            SelectInHandler(_selects[0]);
+        }
+    }
+
     public bool TryNext() => _indexator.TryNextIndex();
     public bool TryPrev() => _indexator.TryPrevIndex();
 
-    public void SelectInHandler(ISelect select)
+    public void SelectInHandler(ISelect<T> select)
     {
         if (select.IsSelected)
         {
@@ -158,7 +168,7 @@ public class Option : IOption, IControl, IDrawable
         }
     }
 
-    public void SelectOutHandler(ISelect select)
+    public void SelectOutHandler(ISelect<T> select)
     {
         if (select.IsSelected)
         {
@@ -174,7 +184,7 @@ public class Option : IOption, IControl, IDrawable
 
     public bool TrySelectEnter()
     {
-        if (_indexator.TryGetCurrentValue(out ISelect? select) && select is not null)
+        if (_indexator.TryGetCurrentValue(out ISelect<T>? select) && select is not null)
         {
             if (select.IsSelected)
             {
@@ -203,12 +213,12 @@ public class Option : IOption, IControl, IDrawable
         return false;
     }
 
-    public void TargetSelectActiveInInvoke(ISelect select) => OnSelectActiveIn?.Invoke(select);
-    public void TargetSelectActiveOutInvoke(ISelect select) => OnSelectActiveOut?.Invoke(select);
-    public void TargetSelectEnterInvoke(ISelect select) => OnSelectEnter?.Invoke(select);
-    public void TargetSelectEnterOutInvoke(ISelect select) => OnSelectEnterOut?.Invoke(select);
+    public void TargetSelectActiveInInvoke(ISelect<T> select) => OnSelectActiveIn?.Invoke(select);
+    public void TargetSelectActiveOutInvoke(ISelect<T> select) => OnSelectActiveOut?.Invoke(select);
+    public void TargetSelectEnterInvoke(ISelect<T> select) => OnSelectEnter?.Invoke(select);
+    public void TargetSelectEnterOutInvoke(ISelect<T> select) => OnSelectEnterOut?.Invoke(select);
 
-    public void RegisterTargetEventsFor(ISelect select)
+    public void RegisterTargetEventsFor(ISelect<T> select)
     {
         select.OnActiveIn += TargetSelectActiveInInvoke;
         select.OnActiveOut += TargetSelectActiveOutInvoke;
@@ -216,7 +226,7 @@ public class Option : IOption, IControl, IDrawable
         select.OnSelectOut += TargetSelectEnterOutInvoke;
     }
 
-    public void UnregisterTargetEventsFor(ISelect select)
+    public void UnregisterTargetEventsFor(ISelect<T> select)
     {
         select.OnActiveIn -= TargetSelectActiveInInvoke;
         select.OnActiveOut -= TargetSelectActiveOutInvoke;
@@ -224,20 +234,20 @@ public class Option : IOption, IControl, IDrawable
         select.OnSelectOut -= TargetSelectEnterOutInvoke;
     }
 
-    public void AddSelect(ISelect select)
+    public void AddSelect(ISelect<T> select)
     {
         _selects.Add(select);
         RegisterTargetEventsFor(select);
         OnSelectAdd?.Invoke(select);
     }
 
-    public void AddSelect(string text)
+    public void AddSelect(string text, T value)
     {
-        var select = new Select(text);
+        var select = new Select<T>(text, value);
         AddSelect(select);
     }
 
-    public void RemoveSelect(ISelect select)
+    public void RemoveSelect(ISelect<T> select)
     {
         bool removed = _selects.Remove(select);
         if (removed)

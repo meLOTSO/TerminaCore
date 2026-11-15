@@ -1,22 +1,26 @@
 using Game.Display.Abstract;
 using TerminaCore.Graphics;
 
-public class Select : ISelect
+public class Select<T> : ISelect<T>
 {
     private bool _selected = false;
     private bool _active = false;
 
     public Texture Texture { get; set; }
-    public event Action<ISelect>? OnSelect;
-    public event Action<ISelect>? OnSelectOut;
-    public event Action<ISelect>? OnActiveIn;
-    public event Action<ISelect>? OnActiveOut;
+    public event Action<ISelect<T>>? OnSelect;
+    public event Action<ISelect<T>>? OnSelectOut;
+    public event Action<ISelect<T>>? OnActiveIn;
+    public event Action<ISelect<T>>? OnActiveOut;
 
+    public string Text { get; }
+    public T Value { get; set; }
     public bool IsSelected => _selected;
     public bool IsActive => _active;
 
-    public Select(string text)
+    public Select(string text, T value)
     {
+        Text = text;
+        Value = value;
         var texture = new Texture(text) { IgnoreSet = new() };
         this.Texture = texture;
         this.Texture.Tag = this;
@@ -34,5 +38,10 @@ public class Select : ISelect
     {
         _selected = false;
         OnSelectOut?.Invoke(this);
+    }
+
+    public override string ToString()
+    {
+        return $"{Text}: {Value}";
     }
 }

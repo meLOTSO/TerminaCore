@@ -6,41 +6,45 @@ namespace Game.Entities.Civilizations;
 public class CivilizationsInterface
 {
     private int _activeCivilizationIndex = 0;
-    private List<CivilizationModelBase> _civilizationModels;
+    private List<CivilizationBag> _civilizationBags = [];
 
     public event Action<CivilizationModelBase, KingHeroBase>? OnKingDie;
     public event Action<CivilizationModelBase, EntityBase>? OnEntityDie;
 
-    public IReadOnlyList<CivilizationModelBase> CivilizationModels => _civilizationModels;
-    public CivilizationModelBase ActiveCivilization { get; protected set; }
+    public IReadOnlyList<CivilizationBag> CivilizationBags => _civilizationBags;
+    public CivilizationBag ActiveCivilization { get; protected set; }
 
-    public CivilizationsInterface(List<CivilizationModelBase> civilizationModels)
+    public CivilizationsInterface()
+    {
+    }
+
+    public CivilizationsInterface(List<CivilizationBag> civilizationModels)
     {
         if (civilizationModels.Count < 1)
             throw new ArgumentException("Число цивилизаций должно быть не меньше единицы.");
 
-        _civilizationModels = new List<CivilizationModelBase>(civilizationModels);
-        this.ActiveCivilization = CivilizationModels[_activeCivilizationIndex];
+        _civilizationBags = new List<CivilizationBag>(civilizationModels);
+        this.ActiveCivilization = _civilizationBags[_activeCivilizationIndex];
 
-        foreach (var civilizationModel in _civilizationModels)
+        foreach (var civilizationModel in _civilizationBags)
         {
-            civilizationModel.OnKingDie += OnKingTargetInvoke;
-            civilizationModel.OnEntityDie += OnEntityDieTargetInvoke;
+            civilizationModel.CivilizationModel.OnKingDie += OnKingTargetInvoke;
+            civilizationModel.CivilizationModel.OnEntityDie += OnEntityDieTargetInvoke;
         }
         OnKingDie += OnKingDieHandler;
     }
 
-    public CivilizationModelBase NextCivilization()
+    public CivilizationBag NextCivilization()
     {
-        _activeCivilizationIndex = (_activeCivilizationIndex + 1) % CivilizationModels.Count;
-        ActiveCivilization = CivilizationModels[_activeCivilizationIndex];
+        _activeCivilizationIndex = (_activeCivilizationIndex + 1) % _civilizationBags.Count;
+        ActiveCivilization = _civilizationBags[_activeCivilizationIndex];
         return ActiveCivilization;
     }
 
-    public CivilizationModelBase PrevCivilization()
+    public CivilizationBag PrevCivilization()
     {
-        _activeCivilizationIndex = _activeCivilizationIndex == 0 ? CivilizationModels.Count - 1 : _activeCivilizationIndex - 1;
-        ActiveCivilization = CivilizationModels[_activeCivilizationIndex];
+        _activeCivilizationIndex = _activeCivilizationIndex == 0 ? _civilizationBags.Count - 1 : _activeCivilizationIndex - 1;
+        ActiveCivilization = _civilizationBags[_activeCivilizationIndex];
         return ActiveCivilization;
     }
 
@@ -56,7 +60,14 @@ public class CivilizationsInterface
 
     private void OnKingDieHandler(CivilizationModelBase civilizationModel, KingHeroBase kingHero)
     {
-        _civilizationModels.Remove(civilizationModel);
+        for (int i = 0; i < _civilizationBags.Count; i++)
+        {
+            if (_civilizationBags[i].CivilizationModel == civilizationModel)
+            {
+                _civilizationBags.RemoveAt(i);
+                break;
+            }
+        }
         civilizationModel.OnKingDie -= OnKingTargetInvoke;
     }
 }

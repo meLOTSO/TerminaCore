@@ -6,7 +6,6 @@ namespace Game.Entities.Civilizations.Abstract;
 public abstract class CivilizationModelBase
 {
     private readonly ICivilizationFactory _civilizationFactory;
-    private readonly BankCore _bankCore = new BankCore();
     private readonly List<HeroBase> _heroes = [];
     private readonly List<TowerBase> _towers = [];
 
@@ -17,6 +16,8 @@ public abstract class CivilizationModelBase
     public IReadOnlyList<HeroBase> Heroes => _heroes;
     public IReadOnlyList<TowerBase> Towers => _towers;
     public CivilizationType CivilizationType { get; }
+    public BankCore BankCore { get; set; } = new BankCore();
+
 
     public CivilizationModelBase(CivilizationType civilizationType, ICivilizationFactory civilizationFactory)
     {
@@ -63,7 +64,7 @@ public abstract class CivilizationModelBase
     {
         TowerBase towerBase = towerType switch
         {
-            TowerType.Bank => _civilizationFactory.CreateBankTower(_bankCore),
+            TowerType.Bank => _civilizationFactory.CreateBankTower(BankCore),
             _ => throw new ArgumentException($"Тип здания {towerType.GetType().Name} не зарегистрирован.")
         };
         towerBase.OnDie += OnEntityDieTargetInvoke;

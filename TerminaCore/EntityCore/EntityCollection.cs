@@ -6,18 +6,20 @@ namespace TerminaCore.EntityCore;
 
 public class EntityCollection : IEntityCollection
 {
-    protected Dictionary<Type, EntityBag> Entities = new();
+    protected List<EntityBag> Entities = new();
 
     public void AddEntity<T>(T entity) where T : class
     {
-        Entities.Add(typeof(T), new EntityBag(entity, true));
+        Type entityType = typeof(T);
+        Entities.Add(new EntityBag(entityType, entity));
     }
 
     public void UseEntity<T>() where T : class
     {
-        Entities.Add(typeof(T), new EntityBag(null, false));
+        Type entityType = typeof(T);
+        Entities.Add(new EntityBag(entityType, null));
     }
 
     public IEntityProvider BuildEntityProvider()
-        => new EntityProvider(new Dictionary<Type, EntityBag>(Entities));
+        => new EntityProvider(new List<EntityBag>(Entities));
 }

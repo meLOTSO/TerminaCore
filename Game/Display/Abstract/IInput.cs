@@ -8,7 +8,7 @@ public interface IInput
 {
     public Texture InputTexture { get; }
     public Texture LabelTexture { get; }
-    public StringBuilder Input { get; }
+    public StringBuilder InputStringBuilder { get; }
     public string Label { get; }
 
     public void AddSymbol(char symbol);

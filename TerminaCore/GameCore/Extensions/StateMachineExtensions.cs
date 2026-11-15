@@ -13,18 +13,18 @@ namespace TerminaCore.GameCore.Extensions;
 
 public static class StateMachineExtensions
 {
-    public static void AddStateMachine(
+    public static void AddStateMachine<TKey>(
         this IServiceCollection services,
-        Action<StateMachineBuilder<string, IGameScene>> configure)
+        Action<StateMachineBuilder<TKey, IGameScene>> configure) where TKey : notnull
     {
-        var builder = new StateMachineBuilder<string, IGameScene>();
+        var builder = new StateMachineBuilder<TKey, IGameScene>();
         configure(builder);
-        services.AddSingleton<StateMachine<string, IGameScene>>(() => builder.Build());
+        services.AddSingleton<StateMachine<TKey, IGameScene>>(() => builder.Build());
     }
 
-    public static void UseStateMachine(this GameApplication gameApplication)
+    public static void UseStateMachine<TKey>(this GameApplication gameApplication) where TKey : notnull
     {
-        var stateMachine = gameApplication.Services.GetService<StateMachine<string, IGameScene>>();
+        var stateMachine = gameApplication.Services.GetService<StateMachine<TKey, IGameScene>>();
         if (stateMachine is null) return;
 
         gameApplication.PreFrame += stateMachine.ApplyPendingState;
@@ -99,35 +99,32 @@ public static class StateMachineExtensions
         };
     }
 
-    public static StateContext<string, IGameScene>? GetStateContext(
-        this TerminaCore.ServiceCore.Abstract.IServiceProvider serviceProvider
-    )
+    public static StateContext<TKey, IGameScene>? GetStateContext<TKey>(
+        this TerminaCore.ServiceCore.Abstract.IServiceProvider serviceProvider) where TKey : notnull
     {
-        var service = serviceProvider.GetService<StateMachine<string, IGameScene>>();
+        var service = serviceProvider.GetService<StateMachine<TKey, IGameScene>>();
         if (service is null) return null;
         return service.StateContext;
     }
 
-    public static void SetState(
+    public static void SetState<TKey>(
         this GameContext gameContext,
-        string state
-    )
+        TKey state) where TKey : notnull
     {
-        var stateContext = gameContext.Services.GetStateContext();
+        var stateContext = gameContext.Services.GetStateContext<TKey>();
         stateContext?.SetState(state, true);
     }
-    public static void SetState(
+    public static void SetState<TKey>(
         this GameApplication gameApplication,
-        string state
-    )
+        TKey state) where TKey : notnull
     {
-        var stateContext = gameApplication.Services.GetStateContext();
+        var stateContext = gameApplication.Services.GetStateContext<TKey>();
         stateContext?.SetState(state, true);
     }
 
-    public static void AddOnStateChangedHandler(this GameContext context, StateChangedDelegate<string, IGameScene> handler)
+    public static void AddOnStateChangedHandler<TKey>(this GameContext context, StateChangedDelegate<TKey, IGameScene> handler) where TKey : notnull
     {
-        var sm = context.Services.GetService<StateMachine<string, IGameScene>>();
+        var sm = context.Services.GetService<StateMachine<TKey, IGameScene>>();
         if (sm is null) return;
         sm.AddOnStateChangedHandler(handler);
     }

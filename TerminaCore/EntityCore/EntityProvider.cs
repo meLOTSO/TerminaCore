@@ -5,65 +5,51 @@ using TerminaCore.EntityCore.Abstract;
 using TerminaCore.Debug;
 using System.Collections.Generic;
 using System;
+using System.ComponentModel.Design;
+using System.Collections;
+using System.Runtime.InteropServices.Marshalling;
 
 namespace TerminaCore.EntityCore;
 
 public class EntityProvider : IEntityProvider
 {
-    protected Dictionary<Type, EntityBag> Entities;
+    protected List<EntityBag> Entities = [];
+    protected event Action<Entity<object>>? Contract;
 
-    public EntityProvider()
-    {
-        Entities = new();
-    }
-    public EntityProvider(Dictionary<Type, EntityBag> entities)
-    {
-        Entities = entities;
+    public EntityProvider() { }
 
-        StringBuilder sb = new("В EntityProvider переданы:\n");
-        foreach ((Type entityType, EntityBag bag) in entities)
-        {
-            sb.AppendLine($"\t{entityType.Name}: {bag.Released}");
-        }
-        FileDebug.Write(sb.ToString());
+    public EntityProvider(List<EntityBag> entities)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        Entities.AddRange(entities);
     }
 
-    public T? GetEntity<T>() where T : class
+    public Entity<T>? GetEntityOrDefault<T>() where T : class
     {
-        if (Entities.TryGetValue(typeof(T), out EntityBag? bag) && bag is not null && bag.Entity is T entity) return entity;
-        return default;
+        var bag = Entities.FirstOrDefault(b => b.EntityType == typeof(T));
+        if (bag is null || !bag.IsReleased()) return default;
+
+        return new Entity<T>(bag);
     }
 
-    public T GetEntityRequired<T>(bool tryRelease = true) where T : class
+    public Entity<T> GetEntity<T>(bool tryRelease = true) where T : class
     {
         if (tryRelease) TryReleaseEntity<T>();
 
-        FileDebug.WriteLine($"GetEntityRequired: {typeof(T).Name}.");
-        if (Entities.TryGetValue(typeof(T), out EntityBag? bag) && bag is not null)
-        {
-            FileDebug.WriteLine($"\tПолучена зарегистрированная сущность '{typeof(T).Name}-{bag}'.");
-            if (bag.Entity is object value)
-            {
-                var entity = (T)value;
-                FileDebug.WriteLine($"\tСущность '{entity}' принадлежит типу '{typeof(T).Name}'.");
-                return entity;
-            }
-            else
-            {
-                FileDebug.WriteLine($"\tСущность '{bag.Entity}' не принадлежит типу '{typeof(T).Name}'.");
-            }
-        }
-        FileDebug.WriteLine($"\tСущность '{typeof(T).Name}' не найдена.");
-        throw new Exception($"Сущность '{typeof(T).Name}' не найдена.");
+        var bag = Entities.FirstOrDefault(b => b.EntityType == typeof(T))
+            ?? throw new InvalidOperationException($"Сущность '{typeof(T).Name}' не найдена.");
+
+        if (!bag.IsReleased()) throw new InvalidOperationException($"Сущность '{typeof(T).Name}' не была реализована.");
+
+        return new Entity<T>(bag);
     }
 
     public bool TryReleaseEntity<T>() where T : class
     {
-        if (Entities.TryGetValue(typeof(T), out EntityBag? bag) && bag is not null && !bag.Released)
+        if (Entities.FirstOrDefault(b => b.EntityType == typeof(T)) is EntityBag bag && !bag.IsReleased())
         {
             T value = Activator.CreateInstance<T>();
-            bag.Entity = value;
-            bag.Released = true;
+            bag.EntityObject = value;
             return true;
         }
         return false;
@@ -71,37 +57,52 @@ public class EntityProvider : IEntityProvider
 
     public bool TryReleaseEntity<T>(T entity) where T : class
     {
-        if (Entities.TryGetValue(typeof(T), out EntityBag? bag) && bag is not null && !bag.Released)
+        if (Entities.FirstOrDefault(b => b.EntityType == typeof(T)) is EntityBag bag && !bag.IsReleased())
         {
-            bag.Entity = entity;
-            bag.Released = true;
+            bag.EntityObject = entity;
             return true;
         }
         return false;
     }
 
-    public bool IsNotReleasedEntity<T>() where T : class
+    public bool ReplaceEntity<T>(T entity) where T : class
     {
-        if (Entities.TryGetValue(typeof(T), out EntityBag? bag) && bag is not null && !bag.Released) return true;
+        if (Entities.FirstOrDefault(b => b.EntityType == typeof(T)) is EntityBag bag)
+        {
+            bag.EntityObject = entity;
+            return true;
+        }
+        return false;
+    }
+
+    public bool ReplaceEntity(Type entityType, object entityObject)
+    {
+        if (!entityType.IsInstanceOfType(entityObject))
+            throw new ArgumentException($"Объект типа '{entityObject.GetType().Name}' не совместим с целевым типом '{entityType.Name}'.");
+
+        if (Entities.FirstOrDefault(b => b.EntityType == entityType) is EntityBag bag)
+        {
+            bag.EntityObject = entityObject;
+            return true;
+        }
         return false;
     }
 
     public bool IsReleasedEntity<T>() where T : class
     {
-        if (Entities.TryGetValue(typeof(T), out EntityBag? bag) && bag is not null && bag.Released) return true;
+        if (Entities.FirstOrDefault(b => b.EntityType == typeof(T) && b.IsReleased()) is not null) return true;
         return false;
     }
 
     public bool TryReleaseEntity(Type entityType)
     {
-        if (Entities.TryGetValue(entityType, out EntityBag? bag) && bag is not null && !bag.Released)
+        if (Entities.FirstOrDefault(b => b.EntityType == entityType) is EntityBag bag && !bag.IsReleased())
         {
             var ctor = entityType.GetConstructor(Type.EmptyTypes);
             if (ctor is null)
                 throw new InvalidOperationException($"Тип '{entityType.Name}' не содержит публичного конструктора без параметров.");
             var entity = ctor?.Invoke(null);
-            bag.Entity = entity;
-            bag.Released = true;
+            bag.EntityObject = entity;
             return true;
         }
         return false;
@@ -112,13 +113,9 @@ public class EntityProvider : IEntityProvider
         if (!entityType.IsInstanceOfType(entityObject))
             throw new ArgumentException($"Объект типа '{entityObject.GetType().Name}' не совместим с целевым типом '{entityType.Name}'.");
 
-        FileDebug.WriteLine($"TryReleaseEntity: ({entityType.Name}) {entityObject}.");
-        if (Entities.TryGetValue(entityType, out EntityBag? bag) && bag is not null && !bag.Released)
+        if (Entities.FirstOrDefault(bag => bag.EntityType == entityType) is EntityBag bag && !bag.IsReleased())
         {
-            FileDebug.WriteLine($"\tПолучена зарегистрированная и не реализованная сущность '{entityObject}'.");
-            bag.Entity = entityObject;
-            bag.Released = true;
-            FileDebug.WriteLine($"\t{bag.Entity}: {bag.Released}");
+            bag.EntityObject = entityObject;
             return true;
         }
         return false;

@@ -2,13 +2,15 @@ using Game.Display.Abstract;
 using TerminaCore.GameCore.Abstract.GameBasicFunctional;
 using TerminaCore.Graphics;
 
-public interface IOption
+public interface IOption<T>
 {
-    public IReadOnlyList<ISelect> Selects { get; }
+    public IReadOnlyList<ISelect<T>> Selects { get; }
 
-    public event Action<ISelect>? OnSelectAdd;
-    public event Action<ISelect>? OnSelectRemove;
+    public event Action<ISelect<T>>? OnSelectAdd;
+    public event Action<ISelect<T>>? OnSelectRemove;
 
-    public void AddSelect(ISelect select);
-    public void RemoveSelect(ISelect select);
+    public void AddSelect(ISelect<T> select);
+    public void RemoveSelect(ISelect<T> select);
+
+    public IEnumerable<ISelect<T>> GetSelectedSelects();
 }
