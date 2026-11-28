@@ -14,7 +14,6 @@ namespace TerminaCore.EntityCore;
 public class EntityProvider : IEntityProvider
 {
     protected List<EntityBag> Entities = [];
-    protected event Action<Entity<object>>? Contract;
 
     public EntityProvider() { }
 
@@ -32,7 +31,7 @@ public class EntityProvider : IEntityProvider
         return new Entity<T>(bag);
     }
 
-    public Entity<T> GetEntity<T>(bool tryRelease = true) where T : class
+    public Entity<T> GetEntity<T>(bool tryRelease = false) where T : class
     {
         if (tryRelease) TryReleaseEntity<T>();
 

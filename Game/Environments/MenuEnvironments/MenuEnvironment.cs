@@ -11,7 +11,7 @@ using TerminaCore.Graphics;
 
 public class MenuEnvironment : GameEnvironmentBase, IDrawable, IControl
 {
-    public Radio Radio { get; }
+    public Radio Radio { get; private set; }
     public ModelNode MenuNode { get; set; } = null!;
 
     public MenuEnvironment()
@@ -48,15 +48,15 @@ public class MenuEnvironment : GameEnvironmentBase, IDrawable, IControl
     public override void Initialize(GameContext context)
     {
         base.Initialize(context);
+        Radio = new Radio(12, 3);
 
         var canvas = context.GetCanvasRequired();
 
         // Radio
-        string[] btns = new string[3] { "[ ] New Game".PadRight(12), "[ ] Load".PadRight(12), "[ ] Exit".PadRight(12) };
+        string[] btns = new string[2] { "[ ] New Game".PadRight(12), "[ ] Exit".PadRight(12) };
 
         Radio.AddButton(btns[0], () => context.SetState(GameState.NewGame));
-        Radio.AddButton(btns[1], () => context.SetState(GameState.Load));
-        Radio.AddButton(btns[2], () => context.Stop());
+        Radio.AddButton(btns[1], () => context.Stop());
 
         Radio.OnButtonFocusIn += (btn, i) =>
         {

@@ -7,47 +7,70 @@ public class BankCore
     private bool _isIntention = false;
 
     public int Sum => _sum;
+    public int Intention => _intention;
     public bool IsIntention => _isIntention;
     public Texture Texture { get; }
-    public Texture IntentionTexture = new("       =     ");
+    public Texture IntentionTexture { get; } = new("       =     ");
+
+    public ConsoleColor? DefaultSumColor { get; set; } = ConsoleColor.Gray;
     public ConsoleColor? PositiveIntentionColor { get; set; } = ConsoleColor.Green;
     public ConsoleColor? NegativeIntentionColor { get; set; } = ConsoleColor.DarkYellow;
     public ConsoleColor? NegativeSumColor { get; set; } = ConsoleColor.Red;
+
     public event Action? OnIntentionIn;
     public event Action? OnIntentionOut;
 
-    public BankCore()
+    public BankCore(int initialSum = 0)
     {
-        this.Texture = new Texture(string.Format(Sum.ToString().PadLeft(4)));
+        _sum = Math.Clamp(initialSum, -999, 999);
+        Texture = new Texture(_sum.ToString().PadLeft(4));
+        UpdateSumTexture();
     }
+
+    public bool CanAfford() => _sum + _intention >= 0;
 
     public virtual void IntentionToSummarize(int sum)
     {
-        _isIntention = true;
         _intention += sum;
+        if (_intention == 0)
+        {
+            CancelIntention();
+            return;
+        }
+
+        _isIntention = true;
         UpdateIntention();
         OnIntentionIn?.Invoke();
     }
 
+    public virtual void CancelIntention()
+    {
+        if (!_isIntention && _intention == 0)
+            return;
+
+        _intention = 0;
+        _isIntention = false;
+        OnIntentionOut?.Invoke();
+    }
+
     public virtual void ApplyIntention()
     {
-        _isIntention = false;
-        if (_intention < 0)
-        {
-            _sum = Math.Max(-999, _sum + _intention);
-        }
-        else
-        {
-            _sum = Math.Min(999, _sum + _intention);
-        }
-        _intention = 0;
-        _sum.ToString().PadLeft(4).AsSpan().CopyTo(this.Texture.Buffer.AsSpan(7));
-        OnIntentionOut?.Invoke();
+        _sum = Math.Clamp(_sum + _intention, -999, 999);
+        UpdateSumTexture();
+        CancelIntention();
+    }
+
+    private void UpdateSumTexture()
+    {
+        _sum.ToString().PadLeft(4).AsSpan().CopyTo(Texture.Buffer);
+        Texture.ForegroundColor = _sum < 0 ? NegativeSumColor : DefaultSumColor;
     }
 
     protected virtual void UpdateIntention()
     {
-        if (_intention + _sum < _sum)
+        int projected = Math.Clamp(_sum + _intention, -999, 999);
+
+        if (_intention < 0)
         {
             IntentionTexture.ForegroundColor = NegativeIntentionColor;
             IntentionTexture.Buffer[1] = '-';
@@ -57,11 +80,13 @@ public class BankCore
             IntentionTexture.ForegroundColor = PositiveIntentionColor;
             IntentionTexture.Buffer[1] = '+';
         }
-        if (_intention + _sum < 0)
+
+        if (projected < 0)
         {
             IntentionTexture.ForegroundColor = NegativeSumColor;
         }
+
         Math.Abs(_intention).ToString().PadLeft(3).AsSpan().CopyTo(IntentionTexture.Buffer.AsSpan(3));
-        (_intention < 0 ? Math.Max(-999, _sum + _intention) : Math.Min(999, _sum + _intention)).ToString().PadLeft(3).AsSpan().CopyTo(IntentionTexture.Buffer.AsSpan(9));
+        projected.ToString().PadLeft(4).AsSpan().CopyTo(IntentionTexture.Buffer.AsSpan(9));
     }
 }

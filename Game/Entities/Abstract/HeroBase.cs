@@ -14,7 +14,7 @@ public abstract class HeroBase : EntityBase
     public Texture StepAreaTexture { get; }
     public Texture DamageAreaTexture { get; }
 
-    public HeroBase(int health, int armor) : base(health, armor)
+    public HeroBase()
     {
         StepArea = Area.CreateFullAreaFromPart(StepAreaPart);
         DamageArea = Area.CreateFullAreaFromPart(DamageAreaPart);
@@ -24,14 +24,9 @@ public abstract class HeroBase : EntityBase
         UpdateAreaY(Texture.Y);
     }
 
-    public virtual bool TryAttack(EntityBase otherEntity)
+    public virtual void Attack(EntityBase otherEntity)
     {
-        if (Random.Shared.Next(MAX_ARMOR + 1) >= otherEntity.Armor)
-        {
-            otherEntity.GetDamage(this.Damage);
-            return true;
-        }
-        return false;
+        otherEntity.GetDamage(this.Damage);
     }
 
     public override void SetX(int x)

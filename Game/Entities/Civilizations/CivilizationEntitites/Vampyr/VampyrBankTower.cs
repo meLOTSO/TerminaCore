@@ -7,13 +7,13 @@ namespace Game.Entities.Civilizations.CivilizationEntities.Vampyr;
 public class VampyrBankTower : BankTowerBase
 {
     public override int SummarizeValue => 2;
-
     public override int Cost => 7;
-
     public override string Name => "Кровавый склеп";
+    public override int Health { get; protected set; } = 25;
+    public override int Armor { get; } = 15;
 
-    public VampyrBankTower(BankCore bankCore) : base(bankCore, 25, 15)
+    public VampyrBankTower(BankCore bankCore) : base(bankCore)
     {
-
+        SetColors(ConsoleColor.Red, ConsoleColor.DarkRed);
     }
 }

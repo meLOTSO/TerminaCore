@@ -17,8 +17,11 @@ using TerminaCore.GameCore.Contexts;
 using TerminaCore.GameCore.Extensions;
 using TerminaCore.Graphics;
 using TerminaCore.Graphics.Style;
+using TerminaCore.GameCore.Abstract;
+using Game.Entities.Abstract;
+using Game.Entities.Civilizations.Abstract;
 
-public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpdateable
+public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpdateable, IOpenEnvironment
 {
     private Texture _bg = null!;
     private Texture _map = null!;
@@ -27,6 +30,7 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
     private int _civilizationsCount = 0;
     private bool _inputAvailable = true;
     private ModelNode _appliedCivilizations = new(new Texture(0, 0));
+    private MapNode _initializedMap = null!;
 
     private readonly Dictionary<CivilizationType, ConsoleColor> _civColors = new()
     {
@@ -62,10 +66,7 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
         Input.InputTexture.ForegroundColor = ConsoleColor.DarkRed;
         Input.DisableCharColor = ConsoleColor.DarkRed;
 
-        Option.AddSelect("Люди", CivilizationType.Human);
-        Option.AddSelect("Эльфы", CivilizationType.Elf);
-        Option.AddSelect("Орки", CivilizationType.Ork);
-        Option.AddSelect("Вампиры", CivilizationType.Vampyr);
+        ResetOption();
         Option.MaxSelectedSelects = 1;
 
         Option.SetColorsForLabel(false, ConsoleColor.Gray, ConsoleColor.DarkGray);
@@ -75,6 +76,18 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
         Option.SetColorsForFocusSelect(true, ConsoleColor.Red, null);
 
         Option.Close();
+    }
+
+    private void ResetOption()
+    {
+        Option.RemoveSelect("Люди");
+        Option.RemoveSelect("Эльфы");
+        Option.RemoveSelect("Орки");
+        Option.RemoveSelect("Вампиры");
+        Option.AddSelect("Люди", CivilizationType.Human);
+        Option.AddSelect("Эльфы", CivilizationType.Elf);
+        Option.AddSelect("Орки", CivilizationType.Ork);
+        Option.AddSelect("Вампиры", CivilizationType.Vampyr);
     }
 
     private void InputInHandler(IControl control)
@@ -132,8 +145,7 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
 
         if (controlContext.Key == ConsoleKey.S && !_inputAvailable && StartAvailable())
         {
-            _civInterf = _civilizationsInterfaceBuilder.Build();
-            GameContext.Entities.ReplaceEntity<CivilizationsInterface>(_civInterf);
+            ApplyCivilizations();
             GameContext.SetState(GameState.CivilizationMenu);
             return;
         }
@@ -166,6 +178,19 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
             context.Draw(_labelStart);
 
         _output.Draw(context);
+    }
+
+    public void OnOpen()
+    {
+        _civilizationsInterfaceBuilder = new();
+        Input.Clear();
+        ResetOption();
+        Option.Reset();
+        Option.Close();
+        TabIndexator.Reset();
+        _appliedCivilizations = new(new Texture(0, 0));
+        _civilizationsCount = 0;
+        Initialize(GameContext);
     }
 
     public override void Initialize(GameContext context)
@@ -271,10 +296,65 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
         }
         TabIndexator.Reset();
         TabIndexator.GetCurrentValueOrDefault()?.ApplyOnIndexIn();
-
         context.Entities.TryReleaseEntity(_civInterf);
 
         InitializeMap(context);
+    }
+
+    private void ApplyCivilizations()
+    {
+        _civInterf = _civilizationsInterfaceBuilder.Build();
+
+        foreach (var bag in _civInterf.CivilizationBags)
+        {
+            bag.CivilizationModel.BankCore.IntentionToSummarize(bag.CivilizationModel.King.SummarizeValue);
+            bag.CivilizationModel.BankCore.ApplyIntention();
+        }
+
+        InitAviableHeroes(_civInterf);
+        CivilizationKingDieRulesApply(_civInterf);
+        GameContext.Entities.ReplaceEntity<CivilizationsInterface>(_civInterf);
+        SetKingsRandomPositions();
+    }
+
+    private void CivilizationKingDieRulesApply(CivilizationsInterface civilizationsInterface)
+    {
+        civilizationsInterface.OnKingDie += (model, king) =>
+        {
+            model.ClearEntities();
+            if (--_civilizationsCount == 1)
+            {
+                OpenWinPage(civilizationsInterface.CivilizationBags.First());
+            }
+        };
+    }
+
+    private void OpenWinPage(CivilizationBag bag)
+    {
+        GameContext.Entities.ReplaceEntity<CivilizationWinInfo>(new CivilizationWinInfo(bag));
+        GameContext.SetState(GameState.CivilizationWin);
+    }
+
+    private void InitAviableHeroes(CivilizationsInterface civilizationsInterface)
+    {
+        var ha = new AviableHeroes(civilizationsInterface);
+
+        ha.OnRemove += hero =>
+        {
+            hero.BackgroundColor = ConsoleColor.DarkGray;
+        };
+
+        GameContext.Entities.ReplaceEntity<AviableHeroes>(ha);
+
+        civilizationsInterface.OnCivilizationChange += value =>
+        {
+            ConsoleColor? defaultBgColor = value.Prev.CivilizationModel.GetHero(HeroType.Warrior).BackgroundColor;
+
+            foreach (var hero in value.Prev.CivilizationModel.Heroes)
+            {
+                hero.BackgroundColor = defaultBgColor;
+            }
+        };
     }
 
     public void InitializeCivilization()
@@ -301,7 +381,7 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
         string trimmedName = input.Trim();
 
         _civilizationsInterfaceBuilder.AddCivilization(
-            select.Text,
+            trimmedName,
             () => CivilizationModelsFactory.CreateModel(select.Value),
             _civColors[select.Value]);
 
@@ -342,7 +422,70 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
         map.AddChild(snow);
         map.UpdateStyleBFS();
 
-        context.Entities.TryReleaseEntity<MapNode>(new MapNode(map));
+        var mapNode = new MapNode(map);
+        context.Entities.ReplaceEntity<MapNode>(mapNode);
+        _initializedMap = mapNode;
+
+        map.Texture.ZIndex = -10;
+        ground.Texture.ZIndex = -9;
+        nature.Texture.ZIndex = -8;
+        snow.Texture.ZIndex = -7;
+    }
+
+    private void SetKingsRandomPositions()
+    {
+        int width = _initializedMap.Map.Texture.Width;
+        int height = _initializedMap.Map.Texture.Height;
+
+        const int marginX = 6;
+        const int marginY = 3;
+
+        var landIndices = new List<int>();
+
+        for (int i = 0; i < _initializedMap.MapBuffer.Length; i++)
+        {
+            if (!_initializedMap.MapBuffer[i]) continue;
+
+            int x = i % width;
+            int y = i / width;
+
+            if (x >= marginX && x < width - marginX &&
+                y >= marginY && y < height - marginY)
+            {
+                landIndices.Add(i);
+            }
+        }
+
+        var bags = _civInterf.CivilizationBags;
+
+        if (landIndices.Count < bags.Count)
+        {
+            landIndices.Clear();
+            for (int i = 0; i < _initializedMap.MapBuffer.Length; i++)
+            {
+                if (_initializedMap.MapBuffer[i])
+                    landIndices.Add(i);
+            }
+        }
+
+        if (landIndices.Count < bags.Count)
+            throw new InvalidOperationException("На карте недостаточно суши для размещения всех королей.");
+
+        var span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(landIndices);
+        Random.Shared.Shuffle(span);
+
+        for (int i = 0; i < bags.Count; i++)
+        {
+            int index = landIndices[i];
+            int x = index % width;
+            int y = index / width;
+
+            bags[i].CivilizationModel.King.SetXY(x, y);
+            bags[i].CivilizationModel.King.StepAreaTexture.BackgroundColor = bags[i].CivilizationColor;
+            bags[i].CivilizationModel.King.StepAreaTexture.ZIndex = -1;
+            bags[i].CivilizationModel.King.DamageAreaTexture.BackgroundColor = bags[i].CivilizationColor;
+            bags[i].CivilizationModel.King.DamageAreaTexture.ZIndex = -1;
+        }
     }
 
     private bool ApplyAvailable() => _civilizationsCount < 4;

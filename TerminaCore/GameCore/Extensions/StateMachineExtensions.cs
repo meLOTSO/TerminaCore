@@ -76,6 +76,19 @@ public static class StateMachineExtensions
                 }
             }
 
+            if (stateContext.CurrentState is not null)
+            {
+                foreach (var scene in stateContext.CurrentValues)
+                {
+                    Type type = scene.FactoryItem.Key;
+                    if (environments.TryGetValue(type, out var env))
+                    {
+                        if (env is IOpenEnvironment openEnvironment)
+                            openEnvironment.OnOpen();
+                    }
+                }
+            }
+
             gameApplication.UpdateCollection.Clear();
             gameApplication.OnKeyPressCollection.Clear();
             gameApplication.DrawCollection.Clear();

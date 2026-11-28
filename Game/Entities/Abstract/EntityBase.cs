@@ -6,35 +6,52 @@ public abstract class EntityBase
 {
     private int _x = 0;
     private int _y = 0;
+    private ConsoleColor? _color;
+    private ConsoleColor? _bgColor;
 
     protected const int MAX_ARMOR = 20;
-
-    protected int HealthValue;
 
     public Guid Id { get; } = Guid.NewGuid();
     public abstract string Name { get; }
     public abstract Texture Texture { get; }
+    public abstract int Health { get; protected set; }
+    public abstract int Armor { get; }
 
     public int X { get => _x; set => SetX(value); }
     public int Y { get => _y; set => SetY(value); }
-    public int Armor { get; }
-    public int Health { get => HealthValue; }
+    public ConsoleColor? Color { get => _color; set => SetColor(value); }
+    public ConsoleColor? BackgroundColor { get => _bgColor; set => SetBackgroundColor(value); }
     public event Action<EntityBase>? OnDamageGet;
     public event Action<EntityBase>? OnDie;
+    public object? Tag { get; protected set; }
 
-    public EntityBase(int health, int armor)
+    public EntityBase()
     {
-        if (armor > MAX_ARMOR) throw new ArgumentException($"Значение Armor не может быть больше {MAX_ARMOR}.");
-
-        Armor = armor;
-        HealthValue = health;
     }
 
     public void GetDamage(int damageValue)
     {
-        HealthValue -= damageValue;
+        Health -= damageValue;
         OnDamageGet?.Invoke(this);
-        if (HealthValue <= 0) OnDie?.Invoke(this);
+        if (Health <= 0) OnDie?.Invoke(this);
+    }
+
+    public virtual void SetColor(ConsoleColor? color)
+    {
+        _color = color;
+        Texture.ForegroundColor = color;
+    }
+
+    public virtual void SetBackgroundColor(ConsoleColor? color)
+    {
+        _bgColor = color;
+        Texture.BackgroundColor = color;
+    }
+
+    public void SetColors(ConsoleColor? color, ConsoleColor? backgroundColor)
+    {
+        SetColor(color);
+        SetBackgroundColor(backgroundColor);
     }
 
     public virtual void SetX(int x)

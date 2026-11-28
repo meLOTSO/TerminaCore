@@ -19,6 +19,7 @@ public class Option<T> : IOption<T>, IControl, IDrawable
     public IReadOnlyList<ISelect<T>> Selects => _selects;
     public bool ShowSelectedSelects { get; set; } = true;
     public bool IsActive => _active;
+    public int CurrentIndex => _indexator.CurrentIndex;
 
     public event Action<ISelect<T>>? OnSelectAdd;
     public event Action<ISelect<T>>? OnSelectRemove;
@@ -166,6 +167,7 @@ public class Option<T> : IOption<T>, IControl, IDrawable
             select.Texture.ForegroundColor = FocusNonSelectedSelectColor;
             select.Texture.BackgroundColor = FocusNonSelectedSelectBgColor;
         }
+        TargetSelectActiveInInvoke(select);
     }
 
     public void SelectOutHandler(ISelect<T> select)
@@ -180,6 +182,7 @@ public class Option<T> : IOption<T>, IControl, IDrawable
             select.Texture.ForegroundColor = NonSelectedSelectColor;
             select.Texture.BackgroundColor = NonSelectedSelectBgColor;
         }
+        TargetSelectActiveOutInvoke(select);
     }
 
     public bool TrySelectEnter()

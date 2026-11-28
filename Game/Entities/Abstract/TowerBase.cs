@@ -6,7 +6,7 @@ public abstract class TowerBase : EntityBase
 {
     public event Action<EntityBase>? OnTowerEffectApplied;
 
-    public TowerBase(int health, int armor) : base(health, armor)
+    public TowerBase()
     {
     }
 

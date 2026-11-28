@@ -7,8 +7,6 @@ namespace Game.Entities.Civilizations.CivilizationEntities.Elf;
 
 public class ElfArcherHero : ArcherHeroBase
 {
-    public override int AttackPlus => 3;
-
     public override bool[,] StepAreaPart => new bool[,]
     {
         {false, true, true, true},
@@ -24,14 +22,15 @@ public class ElfArcherHero : ArcherHeroBase
         {true, true, true, true, true, true, true},
     };
 
-    public override int Damage => 3;
+    public override int Damage { get; } = 3;
+    public override int AttackPlus { get; } = 3;
+    public override string Name { get; } = "Лесной рейнджер";
+    public override int Health { get; protected set; } = 12;
+    public override int Armor { get; } = 12;
+    public override int Cost { get; } = 3;
 
-    public override string Name => "Лесной рейнджер";
-
-    public override int Cost => 3;
-
-    public ElfArcherHero() : base(12, 12)
+    public ElfArcherHero()
     {
-        this.Texture.ForegroundColor = ConsoleColor.DarkMagenta;
+        SetColors(ConsoleColor.Magenta, ConsoleColor.DarkMagenta);
     }
 }

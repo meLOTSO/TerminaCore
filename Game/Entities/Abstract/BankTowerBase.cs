@@ -8,13 +8,14 @@ public abstract class BankTowerBase : TowerBase, ICostEntity, IBank
 
     public abstract int SummarizeValue { get; }
 
-    public override Texture Texture => new Texture("$");
+    public override Texture Texture { get; } = new Texture("$");
 
     public abstract int Cost { get; }
 
-    public BankTowerBase(BankCore bankCore, int health, int armor) : base(health, armor)
+    public BankTowerBase(BankCore bankCore)
     {
         _bankCore = bankCore;
+        Tag = this;
     }
 
     public override void ApplyTowerEffect(EntityBase entityToApplyEffect)

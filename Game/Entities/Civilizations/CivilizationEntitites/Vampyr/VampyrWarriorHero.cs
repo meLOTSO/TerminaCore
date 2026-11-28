@@ -6,20 +6,18 @@ namespace Game.Entities.Civilizations.CivilizationEntities.Vampyr;
 
 public class VampyrWarriorHero : WarriorHeroBase
 {
-    public override int Cost => 6;
-
-    public override int AttackPlus => 3;
-
     public override bool[,] StepAreaPart => Area.GetR4();
-
     public override bool[,] DamageAreaPart => Area.GetR2();
 
-    public override int Damage => 3;
+    public override int Damage { get; } = 3;
+    public override int AttackPlus { get; } = 3;
+    public override string Name { get; } = "Вампир-страж";
+    public override int Cost { get; } = 6;
+    public override int Health { get; protected set; } = 14;
+    public override int Armor { get; } = 15;
 
-    public override string Name => "Вампир-страж";
-
-    public VampyrWarriorHero() : base(14, 15)
+    public VampyrWarriorHero()
     {
-
+        SetColors(ConsoleColor.Red, ConsoleColor.DarkRed);
     }
 }

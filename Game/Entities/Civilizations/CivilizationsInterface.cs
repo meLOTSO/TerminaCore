@@ -10,6 +10,7 @@ public class CivilizationsInterface
 
     public event Action<CivilizationModelBase, KingHeroBase>? OnKingDie;
     public event Action<CivilizationModelBase, EntityBase>? OnEntityDie;
+    public event Action<(CivilizationBag Prev, CivilizationBag New)>? OnCivilizationChange;
 
     public IReadOnlyList<CivilizationBag> CivilizationBags => _civilizationBags;
     public CivilizationBag ActiveCivilization { get; protected set; }
@@ -36,15 +37,19 @@ public class CivilizationsInterface
 
     public CivilizationBag NextCivilization()
     {
+        var prev = _activeCivilizationIndex;
         _activeCivilizationIndex = (_activeCivilizationIndex + 1) % _civilizationBags.Count;
         ActiveCivilization = _civilizationBags[_activeCivilizationIndex];
+        OnCivilizationChange?.Invoke((_civilizationBags[prev], _civilizationBags[_activeCivilizationIndex]));
         return ActiveCivilization;
     }
 
     public CivilizationBag PrevCivilization()
     {
+        var prev = _activeCivilizationIndex;
         _activeCivilizationIndex = _activeCivilizationIndex == 0 ? _civilizationBags.Count - 1 : _activeCivilizationIndex - 1;
         ActiveCivilization = _civilizationBags[_activeCivilizationIndex];
+        OnCivilizationChange?.Invoke((_civilizationBags[prev], _civilizationBags[_activeCivilizationIndex]));
         return ActiveCivilization;
     }
 

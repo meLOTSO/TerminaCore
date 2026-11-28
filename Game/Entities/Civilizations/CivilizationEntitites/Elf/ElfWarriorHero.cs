@@ -7,8 +7,6 @@ namespace Game.Entities.Civilizations.CivilizationEntities.Elf;
 
 public class ElfWarriorHero : WarriorHeroBase
 {
-    public override int AttackPlus => 1;
-
     public override bool[,] StepAreaPart => new bool[,]
     {
         {false, false, true, true, true},
@@ -22,14 +20,15 @@ public class ElfWarriorHero : WarriorHeroBase
         {true, true, true},
     };
 
-    public override int Damage => 2;
+    public override int Damage { get; } = 2;
+    public override int AttackPlus { get; } = 1;
+    public override string Name { get; } = "Эльфийский танцор клинка";
+    public override int Cost { get; } = 6;
+    public override int Health { get; protected set; } = 14;
+    public override int Armor { get; } = 14;
 
-    public override string Name => "Эльфийский танцор клинка";
-
-    public override int Cost => 6;
-
-    public ElfWarriorHero() : base(14, 14)
+    public ElfWarriorHero()
     {
-        this.Texture.ForegroundColor = ConsoleColor.DarkMagenta;
+        SetColors(ConsoleColor.Magenta, ConsoleColor.DarkMagenta);
     }
 }

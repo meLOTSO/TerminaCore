@@ -7,8 +7,6 @@ namespace Game.Entities.Civilizations.CivilizationEntities.Elf;
 
 public class ElfKingHero : KingHeroBase
 {
-    public override int AttackPlus => 0;
-
     public override bool[,] StepAreaPart => new bool[,]
     {
         {false, true, true, true},
@@ -21,14 +19,15 @@ public class ElfKingHero : KingHeroBase
         {true, true, true},
     };
 
-    public override int Damage => 3;
+    public override int Damage { get; } = 3;
+    public override int AttackPlus { get; } = 0;
+    public override string Name { get; } = "Владыка леса";
+    public override int SummarizeValue { get; } = 3;
+    public override int Health { get; protected set; } = 60;
+    public override int Armor { get; } = 14;
 
-    public override string Name => "Владыка леса";
-
-    public override int SummarizeValue => 3;
-
-    public ElfKingHero() : base(60, 14)
+    public ElfKingHero()
     {
-        this.Texture.ForegroundColor = ConsoleColor.DarkMagenta;
+        SetColors(ConsoleColor.Magenta, ConsoleColor.DarkMagenta);
     }
 }

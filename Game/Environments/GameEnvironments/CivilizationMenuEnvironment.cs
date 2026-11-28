@@ -14,28 +14,27 @@ namespace Game.Environments;
 
 public class CivilizationMenuEnvironment : GameEnvironmentBase, IControl, IDrawable
 {
+    private Entity<CivilizationsInterface> _civilizationsInterfaceEntity = null!;
+    private Entity<MapNode> _mapNodeEntity = null!;
     private bool _showButtonsLabel = true;
-    private Texture _viewModeBtnLabel = new Texture("[V]iew_mode", ConsoleColor.Gray, ConsoleColor.Black);
-
-    public Entity<MapNode> MapNodeEntity { get; private set; } = null!;
-    public Entity<CivilizationsInterface> CivilizationsInterfaceEntity { get; private set; } = null!;
-    public ModelNode ButtonLabelsMenu { get; set; } = null!;
+    private Texture _viewModeBtnLabelTexture = new Texture("[V]iew_mode", ConsoleColor.Gray, ConsoleColor.Black);
+    private ModelNode _buttonLabelsNode { get; set; } = null!;
 
     public void OnKeyPress(ControlContext controlContext)
     {
         switch (controlContext.Key)
         {
             case ConsoleKey.A: GameContext.SetState(GameState.CivilizationAttack); break;
-            case ConsoleKey.B: GameContext.SetState(GameState.CivilizationBuild); break;
+            case ConsoleKey.B: GameContext.SetState(GameState.CivilizationBuy); break;
             case ConsoleKey.N: NextCivilization(); break;
-            case ConsoleKey.E: ExitGame(); break;
+            case ConsoleKey.E when controlContext.Modifiers.HasFlag(ConsoleModifiers.Control): ExitGame(); break;
             case ConsoleKey.V: ViewMode(); break;
         }
     }
 
     private void NextCivilization()
     {
-        CivilizationsInterfaceEntity.Value!.NextCivilization();
+        _civilizationsInterfaceEntity.Value!.NextCivilization();
     }
 
     private void ExitGame()
@@ -50,10 +49,10 @@ public class CivilizationMenuEnvironment : GameEnvironmentBase, IControl, IDrawa
 
     public void Draw(DrawContext context)
     {
-        MapNodeEntity.Value!.Map.ForEachBFS(node => context.Draw(node.Texture));
+        _mapNodeEntity.Value!.Map.ForEachBFS(node => context.Draw(node.Texture));
         if (_showButtonsLabel)
-            ButtonLabelsMenu.ForEachBFS(node => context.Draw(node.Texture));
-        context.Draw(_viewModeBtnLabel);
+            _buttonLabelsNode.ForEachBFS(node => context.Draw(node.Texture));
+        context.Draw(_viewModeBtnLabelTexture);
     }
 
     public override void Initialize(GameContext context)
@@ -61,31 +60,22 @@ public class CivilizationMenuEnvironment : GameEnvironmentBase, IControl, IDrawa
         base.Initialize(context);
         var canvas = context.GetCanvasRequired();
 
-        InitializeCivilizationInterfaceEntity(context);
-        InitializeMapNodeEntity(context);
+        _civilizationsInterfaceEntity = context.Entities.GetEntity<CivilizationsInterface>();
+        _mapNodeEntity = context.Entities.GetEntity<MapNode>();
+
         InitializeButtonsMenuModel(canvas);
-    }
-
-    private void InitializeCivilizationInterfaceEntity(GameContext context)
-    {
-        CivilizationsInterfaceEntity = context.Entities.GetEntity<CivilizationsInterface>();
-    }
-
-    private void InitializeMapNodeEntity(GameContext context)
-    {
-        MapNodeEntity = context.Entities.GetEntity<MapNode>();
     }
 
     private void InitializeButtonsMenuModel(Canvas canvas)
     {
-        ButtonLabelsMenu = new ModelNode(new Texture(canvas.Width, 1, ' ', null, ConsoleColor.Black) { IgnoreSet = [] });
+        _buttonLabelsNode = new ModelNode(new Texture(canvas.Width, 1));
         const int GAP = 4;
 
-        var attackBtnLabel = new ModelNode(new Texture("[A]ttack", ConsoleColor.Gray));
-        var buildBtnLabel = new ModelNode(new Texture("[B]uild", ConsoleColor.Gray));
-        var nextBtnLabel = new ModelNode(new Texture("[N]ext", ConsoleColor.Gray));
-        var exitBtnLabel = new ModelNode(new Texture("[E]xit", ConsoleColor.Gray));
-        var viewModeBtnLabel = new ModelNode(_viewModeBtnLabel);
+        var attackBtnLabel = new ModelNode(new Texture("[A]ttack", ConsoleColor.Gray, ConsoleColor.Black));
+        var buildBtnLabel = new ModelNode(new Texture("[B]uy", ConsoleColor.Gray, ConsoleColor.Black));
+        var nextBtnLabel = new ModelNode(new Texture("[N]ext", ConsoleColor.Gray, ConsoleColor.Black));
+        var exitBtnLabel = new ModelNode(new Texture("[CTRL+E]xit_game", ConsoleColor.Gray, ConsoleColor.Black));
+        var viewModeBtnLabel = new ModelNode(_viewModeBtnLabelTexture);
 
         var leftPart = new ModelNode(new Texture(attackBtnLabel.Texture.Width + buildBtnLabel.Texture.Width + nextBtnLabel.Texture.Width + 2 * GAP, 1));
         var rightPart = new ModelNode(new Texture(exitBtnLabel.Texture.Width + viewModeBtnLabel.Texture.Width + GAP, 1));
@@ -97,24 +87,18 @@ public class CivilizationMenuEnvironment : GameEnvironmentBase, IControl, IDrawa
         rightPart.AddChild(exitBtnLabel);
         rightPart.AddChild(viewModeBtnLabel);
 
-        ButtonLabelsMenu.AddChild(leftPart);
-        ButtonLabelsMenu.AddChild(rightPart);
+        _buttonLabelsNode.AddChild(leftPart);
+        _buttonLabelsNode.AddChild(rightPart);
 
-        ButtonLabelsMenu.Style.Y = canvas.Height - 1;
-        ButtonLabelsMenu.Style.Display = TerminaCore.DOMCore.Enums.Display.Flex;
-        ButtonLabelsMenu.Style.FlexPath = FlexPath.FlexRow;
-        ButtonLabelsMenu.Style.JustifyContent = FlexPosition.SpaceBetween;
+        _buttonLabelsNode.ApplyStyle(ModelNodeStyles.ButtonLabelsStyling);
+        _buttonLabelsNode.Style.Y = canvas.Height - 1;
 
-        leftPart.Style.Display = TerminaCore.DOMCore.Enums.Display.Flex;
-        leftPart.Style.FlexPath = FlexPath.FlexRow;
-        leftPart.Style.JustifyContent = FlexPosition.SpaceBetween;
+        leftPart.ApplyStyle(ModelNodeStyles.ButtonLabelsStyling);
         leftPart.Style.X = GAP;
 
-        rightPart.Style.Display = TerminaCore.DOMCore.Enums.Display.Flex;
-        rightPart.Style.FlexPath = FlexPath.FlexRow;
-        rightPart.Style.JustifyContent = FlexPosition.SpaceBetween;
+        rightPart.ApplyStyle(ModelNodeStyles.ButtonLabelsStyling);
         rightPart.Style.X = -GAP;
 
-        ButtonLabelsMenu.UpdateStyleBFS();
+        _buttonLabelsNode.UpdateStyleBFS();
     }
 }

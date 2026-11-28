@@ -1,3 +1,4 @@
+using System.Net.WebSockets;
 using Game.Entities.Abstract;
 using Game.Entities.Civilizations.Enums;
 
@@ -8,6 +9,8 @@ public abstract class CivilizationModelBase
     private readonly ICivilizationFactory _civilizationFactory;
     private readonly List<HeroBase> _heroes = [];
     private readonly List<TowerBase> _towers = [];
+    private readonly Dictionary<HeroType, HeroBase> _heroesInfo = new();
+    private readonly Dictionary<TowerType, TowerBase> _towersInfo = new();
 
     public event Action<CivilizationModelBase, KingHeroBase>? OnKingDie;
     public event Action<CivilizationModelBase, EntityBase>? OnEntityDie;
@@ -18,15 +21,16 @@ public abstract class CivilizationModelBase
     public CivilizationType CivilizationType { get; }
     public BankCore BankCore { get; set; } = new BankCore();
 
-
     public CivilizationModelBase(CivilizationType civilizationType, ICivilizationFactory civilizationFactory)
     {
         this.CivilizationType = civilizationType;
         _civilizationFactory = civilizationFactory;
+
         King = _civilizationFactory.CreateKingHero();
         King.OnDie += OnEntityDieTargetInvoke;
         King.OnDie += OnKingDieTargetInvoke;
         _heroes.Add(King);
+
         this.OnEntityDie += OnEntityDieHandler;
     }
 
@@ -38,10 +42,28 @@ public abstract class CivilizationModelBase
         {
             HeroType.Warrior => _civilizationFactory.CreateWarriorHero(),
             HeroType.Archer => _civilizationFactory.CreateArcherHero(),
-            _ => throw new ArgumentException($"Тип персонажа {heroType.GetType().Name} не зарегистрирован.")
+            _ => throw new ArgumentException($"Тип персонажа '{heroType}' не зарегистрирован.")
         };
+
         hero.OnDie += OnEntityDieTargetInvoke;
         _heroes.Add(hero);
+        return hero;
+    }
+
+    public virtual HeroBase GetHero(HeroType heroType)
+    {
+        if (_heroesInfo.TryGetValue(heroType, out HeroBase? hero))
+        {
+            return hero;
+        }
+        hero = heroType switch
+        {
+            HeroType.King => _civilizationFactory.CreateKingHero(),
+            HeroType.Warrior => _civilizationFactory.CreateWarriorHero(),
+            HeroType.Archer => _civilizationFactory.CreateArcherHero(),
+            _ => throw new ArgumentException($"Тип персонажа '{heroType}' не зарегистрирован.")
+        };
+        _heroesInfo[heroType] = hero;
         return hero;
     }
 
@@ -51,8 +73,8 @@ public abstract class CivilizationModelBase
         {
             if (predicate.Invoke(_heroes[i]))
             {
-                _heroes[i].OnDie -= OnEntityDieTargetInvoke;
                 var hero = _heroes[i];
+                hero.OnDie -= OnEntityDieTargetInvoke;
                 _heroes.RemoveAt(i);
                 return hero;
             }
@@ -65,11 +87,27 @@ public abstract class CivilizationModelBase
         TowerBase towerBase = towerType switch
         {
             TowerType.Bank => _civilizationFactory.CreateBankTower(BankCore),
-            _ => throw new ArgumentException($"Тип здания {towerType.GetType().Name} не зарегистрирован.")
+            _ => throw new ArgumentException($"Тип здания '{towerType}' не зарегистрирован.")
         };
+
         towerBase.OnDie += OnEntityDieTargetInvoke;
         _towers.Add(towerBase);
         return towerBase;
+    }
+
+    public virtual TowerBase GetTower(TowerType towerType)
+    {
+        if (_towersInfo.TryGetValue(towerType, out TowerBase? tower))
+        {
+            return tower;
+        }
+        tower = towerType switch
+        {
+            TowerType.Bank => _civilizationFactory.CreateBankTower(BankCore),
+            _ => throw new ArgumentException($"Тип здания '{towerType}' не зарегистрирован.")
+        };
+        _towersInfo[towerType] = tower;
+        return tower;
     }
 
     public TowerBase? RemoveFirstTower(Predicate<TowerBase> predicate)
@@ -78,8 +116,8 @@ public abstract class CivilizationModelBase
         {
             if (predicate.Invoke(_towers[i]))
             {
-                _towers[i].OnDie -= OnEntityDieTargetInvoke;
                 var tower = _towers[i];
+                tower.OnDie -= OnEntityDieTargetInvoke;
                 _towers.RemoveAt(i);
                 return tower;
             }
@@ -89,27 +127,8 @@ public abstract class CivilizationModelBase
 
     public EntityBase? RemoveFirstEntity(Predicate<EntityBase> predicate)
     {
-        for (int i = 0; i < _heroes.Count; i++)
-        {
-            if (predicate.Invoke(_heroes[i]))
-            {
-                _heroes[i].OnDie -= OnEntityDieTargetInvoke;
-                var hero = _heroes[i];
-                _heroes.RemoveAt(i);
-                return hero;
-            }
-        }
-        for (int i = 0; i < _towers.Count; i++)
-        {
-            if (predicate.Invoke(_towers[i]))
-            {
-                _towers[i].OnDie -= OnEntityDieTargetInvoke;
-                var tower = _towers[i];
-                _towers.RemoveAt(i);
-                return tower;
-            }
-        }
-        return null;
+        return (EntityBase?)RemoveFirstHero(h => predicate(h))
+            ?? RemoveFirstTower(t => predicate(t));
     }
 
     public IEnumerable<HeroBase> HeroesWhere(Predicate<HeroBase> predicate)
@@ -118,6 +137,7 @@ public abstract class CivilizationModelBase
             if (predicate.Invoke(hero))
                 yield return hero;
     }
+
     public HeroBase? HeroesFirst(Predicate<HeroBase> predicate)
     {
         foreach (var hero in Heroes)
@@ -132,6 +152,7 @@ public abstract class CivilizationModelBase
             if (predicate.Invoke(tower))
                 yield return tower;
     }
+
     public TowerBase? TowersFirst(Predicate<TowerBase> predicate)
     {
         foreach (var tower in Towers)
@@ -155,25 +176,21 @@ public abstract class CivilizationModelBase
     {
         OnEntityDie?.Invoke(this, entity);
     }
+
     private void OnKingDieTargetInvoke(EntityBase entity)
     {
+        King.OnDie -= OnKingDieTargetInvoke;
         OnKingDie?.Invoke(this, King);
     }
 
     private void OnEntityDieHandler(CivilizationModelBase civilizationModel, EntityBase entity)
     {
-        for (int i = 0; i < _heroes.Count; i++)
-            if (_heroes[i].Id == entity.Id)
-            {
-                _heroes[i].OnDie -= OnEntityDieTargetInvoke;
-                _heroes.RemoveAt(i);
-                break;
-            }
-        for (int i = 0; i < _towers.Count; i++)
-            if (_towers[i].Id == entity.Id)
-            {
-                _heroes.RemoveAt(i);
-                break;
-            }
+        RemoveFirstEntity(e => e.Id == entity.Id);
+    }
+
+    public void ClearEntities()
+    {
+        _heroes.Clear();
+        _towers.Clear();
     }
 }
