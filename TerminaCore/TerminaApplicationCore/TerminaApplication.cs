@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using TerminaCore.EntityCore;
 using TerminaCore.EntityCore.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.ServiceCore;
 

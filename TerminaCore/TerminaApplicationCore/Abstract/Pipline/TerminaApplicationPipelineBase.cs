@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using TerminaCore.TerminaApplicationCore.Delegates;
 
-namespace TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+namespace TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 
 public abstract class TerminaApplicationPipelineBase
 {

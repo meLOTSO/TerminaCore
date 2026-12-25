@@ -1,4 +1,4 @@
-namespace TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+namespace TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 
 public interface IControl : ITerminaEnvironment
 {

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TerminaCore.TerminaApplicationCore.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 using TerminaCore.TerminaApplicationCore.Delegates;
 using TerminaCore.TerminaApplicationCore.Enums;
 
@@ -23,10 +23,10 @@ public class Scene : IScene
 
     public static Scene FromEnvironment<T>(SceneFunctions sceneFunctions = SceneFunctions.All) where T : class, ITerminaEnvironment, new()
     {
-        var gameScene = new Scene();
-        gameScene.UseEnvironment<T>(() => new T());
-        gameScene.SceneFunctions = sceneFunctions;
-        return gameScene;
+        var scene = new Scene();
+        scene.UseEnvironment<T>(() => new T());
+        scene.SceneFunctions = sceneFunctions;
+        return scene;
     }
 
     public void UseEnvironment<T>(Func<object> factory) where T : class, ITerminaEnvironment

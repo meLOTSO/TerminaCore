@@ -1,12 +1,12 @@
 using System;
 using TerminaCore.TerminaApplicationCore.Contexts;
 
-namespace TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+namespace TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 
 public abstract class TerminaEnvironmentBase : IInitializableEnvironment, IDisposable
 {
     private TerminaApplicationContext? _terminaApplicationContext;
-    protected TerminaApplicationContext TerminaApplicationContext => _terminaApplicationContext ?? throw new Exception("GameContext еще не был инициализирован.");
+    protected TerminaApplicationContext TerminaApplicationContext => _terminaApplicationContext ?? throw new Exception("TerminaApplicationContext еще не был инициализирован.");
 
     public virtual void Initialize(TerminaApplicationContext context)
     {

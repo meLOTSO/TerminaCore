@@ -4,7 +4,7 @@ using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.TerminaApplicationCore.Delegates;
 using TerminaCore.TerminaApplicationCore.Enums;
 
-namespace TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+namespace TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 
 public interface IScene
 {

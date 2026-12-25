@@ -1,6 +1,6 @@
 using Game.Entities.Civilizations;
 using TerminaCore.EntityCore;
-using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.TerminaApplicationCore.Extensions;
 

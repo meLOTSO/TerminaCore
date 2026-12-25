@@ -1,4 +1,4 @@
-using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 using TerminaCore.TerminaApplicationCore.Delegates;
 using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.ServiceCore.Abstract;
@@ -32,25 +32,25 @@ public static class StateMachineExtensions
         Dictionary<Type, object> environments = new();
         foreach (var stateValuePair in stateMachine.StateValueData)
         {
-            foreach (IScene gameScene in stateValuePair.Value)
+            foreach (IScene scene in stateValuePair.Value)
             {
-                Type type = gameScene.FactoryItem.Key;
+                Type type = scene.FactoryItem.Key;
 
-                if (gameScene.FactoryItem.Value is null)
+                if (scene.FactoryItem.Value is null)
                     throw new InvalidOperationException($"В сцене не зарегистрирована фабрика окружения (FactoryItem пуст).");
 
                 if (!environments.TryGetValue(type, out object? environment))
                 {
-                    environment = gameScene.FactoryItem.Value.Invoke();
+                    environment = scene.FactoryItem.Value.Invoke();
                     environments.Add(type, environment);
 
                     FileDebug.WriteLine($"UseStateMachine: TryReleaseEntity({type.Name}, {environment})");
                     terminaApplication.Entities.TryReleaseEntity(type, environment);
                 }
 
-                if (gameScene.SceneFunctions.HasFlag(SceneFunctions.Update) && environment is IUpdateable u) gameScene.Update = u.Update;
-                if (gameScene.SceneFunctions.HasFlag(SceneFunctions.OnKeyPress) && environment is IControl c) gameScene.OnKeyPress = c.OnKeyPress;
-                if (gameScene.SceneFunctions.HasFlag(SceneFunctions.Draw) && environment is IDrawable d) gameScene.Draw = d.Draw;
+                if (scene.SceneFunctions.HasFlag(SceneFunctions.Update) && environment is IUpdateable u) scene.Update = u.Update;
+                if (scene.SceneFunctions.HasFlag(SceneFunctions.OnKeyPress) && environment is IControl c) scene.OnKeyPress = c.OnKeyPress;
+                if (scene.SceneFunctions.HasFlag(SceneFunctions.Draw) && environment is IDrawable d) scene.Draw = d.Draw;
             }
         }
         foreach (var environment in environments.Values)

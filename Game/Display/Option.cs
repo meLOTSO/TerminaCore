@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Game.Display.Abstract;
 using Game.Tools.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;

@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Game.Display.Abstract;
 using TerminaCore.TerminaApplicationCore.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;

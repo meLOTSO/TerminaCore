@@ -1,6 +1,6 @@
 using TerminaCore.EntityCore;
 using TerminaCore.EntityCore.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
 using TerminaCore.TerminaApplicationCore.Abstract;
 using TerminaCore.TerminaApplicationCore.Delegates;
 using TerminaCore.ServiceCore;
@@ -11,10 +11,10 @@ namespace TerminaCore.TerminaApplicationCore.Builder;
 
 public class TerminaApplicationBuilder : TerminaApplicationPipelineBase
 {
-    private readonly Dictionary<Type, Func<object>> _environmentFactories = new(); // object Factory(GameContext context)
-    private readonly Dictionary<Type, SceneFunctions> _environmentGameFunctions = new(); // object Factory(GameContext context)
-    private readonly ServiceCollection _services = new(); // сервисы
-    private readonly EntityCollection _entitiesCollection = new(); // мониторинг сущностей
+    private readonly Dictionary<Type, Func<object>> _environmentFactories = new();
+    private readonly Dictionary<Type, SceneFunctions> _environmentSceneFunctions = new();
+    private readonly ServiceCollection _services = new();
+    private readonly EntityCollection _entitiesCollection = new();
 
     public IServiceCollection Services => _services;
     public IEntityCollection Entities => _entitiesCollection;
@@ -25,10 +25,10 @@ public class TerminaApplicationBuilder : TerminaApplicationPipelineBase
     public List<DrawDelegate> Draws { get => DrawCollection; set => DrawCollection = value; }
 
     // Создание фабрики для сущности
-    public TerminaApplicationBuilder UseGameEnvironment<T>(SceneFunctions sceneFunctions = SceneFunctions.All) where T : class, ITerminaEnvironment, new()
+    public TerminaApplicationBuilder UseEnvironment<T>(SceneFunctions sceneFunctions = SceneFunctions.All) where T : class, ITerminaEnvironment, new()
     {
         _environmentFactories.Add(typeof(T), () => new T());
-        _environmentGameFunctions.Add(typeof(T), sceneFunctions);
+        _environmentSceneFunctions.Add(typeof(T), sceneFunctions);
         return this;
     }
 
@@ -52,7 +52,7 @@ public class TerminaApplicationBuilder : TerminaApplicationPipelineBase
         foreach ((Type environmentType, Func<object> factory) in _environmentFactories)
         {
             object environment = factory.Invoke();
-            RegisterEnvitonmentFunctions(app, environment, _environmentGameFunctions[environmentType]);
+            RegisterEnvitonmentFunctions(app, environment, _environmentSceneFunctions[environmentType]);
             app.Entities.TryReleaseEntity(environmentType, environment);
             environments.Add(environment);
         }
