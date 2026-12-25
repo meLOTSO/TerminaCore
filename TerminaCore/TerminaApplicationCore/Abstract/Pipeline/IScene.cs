@@ -4,7 +4,7 @@ using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.TerminaApplicationCore.Delegates;
 using TerminaCore.TerminaApplicationCore.Enums;
 
-namespace TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+namespace TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 
 public interface IScene
 {

@@ -1,7 +1,7 @@
 using System;
 using TerminaCore.TerminaApplicationCore.Contexts;
 
-namespace TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+namespace TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 
 public abstract class TerminaEnvironmentBase : IInitializableEnvironment, IDisposable
 {

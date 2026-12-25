@@ -1,5 +1,5 @@
 using Game.Display.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 using TerminaCore.Graphics;
 
 public interface IOption<T>

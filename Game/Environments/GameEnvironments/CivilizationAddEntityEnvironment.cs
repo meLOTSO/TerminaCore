@@ -12,7 +12,7 @@ using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Abstract;
 using TerminaCore.EntityCore;
 using TerminaCore.TerminaApplicationCore.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 using TerminaCore.TerminaApplicationCore.Builder;
 using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.TerminaApplicationCore.Extensions;

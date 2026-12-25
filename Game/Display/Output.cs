@@ -1,4 +1,4 @@
-using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;

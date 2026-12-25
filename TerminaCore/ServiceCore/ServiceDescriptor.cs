@@ -1,5 +1,7 @@
 using TerminaCore.ServiceCore.Enums;
 
+namespace TerminaCore.ServiceCore;
+
 public class ServiceDescriptor : IEquatable<ServiceDescriptor>
 {
     public Type ServiceType { get; }

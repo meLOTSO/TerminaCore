@@ -1,6 +1,6 @@
 using TerminaCore.EntityCore;
 using TerminaCore.EntityCore.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 using TerminaCore.TerminaApplicationCore.Abstract;
 using TerminaCore.TerminaApplicationCore.Delegates;
 using TerminaCore.ServiceCore;
@@ -19,7 +19,6 @@ public class TerminaApplicationBuilder : TerminaApplicationPipelineBase
     public IServiceCollection Services => _services;
     public IEntityCollection Entities => _entitiesCollection;
 
-    // игровые функции
     public List<UpdateDelegate> Updates { get => UpdateCollection; set => UpdateCollection = value; }
     public List<OnKeyPressDelegate> OnKeyPresses { get => OnKeyPressCollection; set => OnKeyPressCollection = value; }
     public List<DrawDelegate> Draws { get => DrawCollection; set => DrawCollection = value; }
@@ -32,7 +31,6 @@ public class TerminaApplicationBuilder : TerminaApplicationPipelineBase
         return this;
     }
 
-    // регистрация игровых функций сущности
     private static void RegisterEnvitonmentFunctions(TerminaApplication terminaApplication, object entity, SceneFunctions sceneFunctions)
     {
         if (sceneFunctions.HasFlag(SceneFunctions.Update) && entity is IUpdateable u) terminaApplication.UpdateCollection.Add(u.Update);

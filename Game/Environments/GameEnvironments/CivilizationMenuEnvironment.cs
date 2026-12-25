@@ -6,7 +6,7 @@ using TerminaCore.DOMCore.Enums;
 using TerminaCore.DOMCore.Style;
 using TerminaCore.EntityCore;
 using TerminaCore.TerminaApplicationCore.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 using TerminaCore.TerminaApplicationCore.Contexts;
 using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;

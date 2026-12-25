@@ -21,7 +21,7 @@ public static class GraphicExtensions
 
     public static TerminaApplication UseASCIIGraphic(this TerminaApplication terminaApplication)
     {
-        Canvas? canvas = terminaApplication.Services.GetService<Canvas>() ?? throw new Exception("Сервис 'Canvas' не был добавлен. Воспользуйтесь AddASCIIGraphis.");
+        Canvas? canvas = terminaApplication.Services.GetService<Canvas>() ?? throw new Exception("Сервис 'Canvas' не был добавлен. Воспользуйтесь AddASCIIGraphic.");
 
         terminaApplication.BeforeDraw += canvas.Clear;
         terminaApplication.AfterDraw += () => canvas.Render();

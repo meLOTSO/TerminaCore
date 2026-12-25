@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using TerminaCore.TerminaApplicationCore.Delegates;
 
-namespace TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+namespace TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 
 public abstract class TerminaApplicationPipelineBase
 {

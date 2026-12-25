@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TerminaCore.TerminaApplicationCore.Abstract;
-using TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+using TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 using TerminaCore.TerminaApplicationCore.Delegates;
 using TerminaCore.TerminaApplicationCore.Enums;
 

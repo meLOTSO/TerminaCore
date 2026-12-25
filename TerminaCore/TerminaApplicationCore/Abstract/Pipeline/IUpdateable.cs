@@ -1,4 +1,4 @@
-namespace TerminaCore.TerminaApplicationCore.Abstract.Pipline;
+namespace TerminaCore.TerminaApplicationCore.Abstract.Pipeline;
 
 public interface IUpdateable : ITerminaEnvironment
 {
