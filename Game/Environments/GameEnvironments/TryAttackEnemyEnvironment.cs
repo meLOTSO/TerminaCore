@@ -139,9 +139,9 @@ public class TryAttackEnemyEnvironment : TerminaEnvironmentBase, IControl, IDraw
         if (controlContext.Key == ConsoleKey.Enter && _showBtnLabels)
         {
             if (_heroesEntity.Value!.Heroes.Count == 0)
-                GameContext.SetState(GameState.CivilizationMenu);
+                TerminaApplicationContext.SetState(GameState.CivilizationMenu);
             else
-                GameContext.SetState(GameState.CivilizationAttack);
+                TerminaApplicationContext.SetState(GameState.CivilizationAttack);
         }
     }
 

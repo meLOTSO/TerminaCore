@@ -12,5 +12,5 @@ public interface IScene
     public UpdateDelegate? Update { get; set; }
     public DrawDelegate? Draw { get; set; }
     public KeyValuePair<Type, Func<object>> FactoryItem { get; }
-    public SceneFunctions GameFunctions { get; set; }
+    public SceneFunctions SceneFunctions { get; set; }
 }

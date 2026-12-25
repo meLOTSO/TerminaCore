@@ -22,12 +22,12 @@ public static class StateMachineExtensions
         services.AddSingleton<StateMachine<TKey, IScene>>(() => builder.Build());
     }
 
-    public static void UseStateMachine<TKey>(this TerminaApplication gameApplication) where TKey : notnull
+    public static void UseStateMachine<TKey>(this TerminaApplication terminaApplication) where TKey : notnull
     {
-        var stateMachine = gameApplication.Services.GetService<StateMachine<TKey, IScene>>();
+        var stateMachine = terminaApplication.Services.GetService<StateMachine<TKey, IScene>>();
         if (stateMachine is null) return;
 
-        gameApplication.PreFrame += stateMachine.ApplyPendingState;
+        terminaApplication.PreFrame += stateMachine.ApplyPendingState;
 
         Dictionary<Type, object> environments = new();
         foreach (var stateValuePair in stateMachine.StateValueData)
@@ -45,18 +45,18 @@ public static class StateMachineExtensions
                     environments.Add(type, environment);
 
                     FileDebug.WriteLine($"UseStateMachine: TryReleaseEntity({type.Name}, {environment})");
-                    gameApplication.Entities.TryReleaseEntity(type, environment);
+                    terminaApplication.Entities.TryReleaseEntity(type, environment);
                 }
 
-                if (gameScene.GameFunctions.HasFlag(SceneFunctions.Update) && environment is IUpdateable u) gameScene.Update = u.Update;
-                if (gameScene.GameFunctions.HasFlag(SceneFunctions.OnKeyPress) && environment is IControl c) gameScene.OnKeyPress = c.OnKeyPress;
-                if (gameScene.GameFunctions.HasFlag(SceneFunctions.Draw) && environment is IDrawable d) gameScene.Draw = d.Draw;
+                if (gameScene.SceneFunctions.HasFlag(SceneFunctions.Update) && environment is IUpdateable u) gameScene.Update = u.Update;
+                if (gameScene.SceneFunctions.HasFlag(SceneFunctions.OnKeyPress) && environment is IControl c) gameScene.OnKeyPress = c.OnKeyPress;
+                if (gameScene.SceneFunctions.HasFlag(SceneFunctions.Draw) && environment is IDrawable d) gameScene.Draw = d.Draw;
             }
         }
         foreach (var environment in environments.Values)
         {
             if (environment is IInitializableEnvironment initializableEnvironment)
-                initializableEnvironment.Initialize(gameApplication.GameContext);
+                initializableEnvironment.Initialize(terminaApplication.TerminaApplicationContext);
         }
 
         stateMachine.AddOnStateChangedHandler(stateContext =>
@@ -90,19 +90,19 @@ public static class StateMachineExtensions
                 }
             }
 
-            gameApplication.UpdateCollection.Clear();
-            gameApplication.OnKeyPressCollection.Clear();
-            gameApplication.DrawCollection.Clear();
+            terminaApplication.UpdateCollection.Clear();
+            terminaApplication.OnKeyPressCollection.Clear();
+            terminaApplication.DrawCollection.Clear();
 
             foreach (var scene in stateContext.CurrentValues)
             {
-                if (scene.Update is UpdateDelegate u) gameApplication.UpdateCollection.Add(u);
-                if (scene.OnKeyPress is OnKeyPressDelegate o) gameApplication.OnKeyPressCollection.Add(o);
-                if (scene.Draw is DrawDelegate d) gameApplication.DrawCollection.Add(d);
+                if (scene.Update is UpdateDelegate u) terminaApplication.UpdateCollection.Add(u);
+                if (scene.OnKeyPress is OnKeyPressDelegate o) terminaApplication.OnKeyPressCollection.Add(o);
+                if (scene.Draw is DrawDelegate d) terminaApplication.DrawCollection.Add(d);
             }
         });
 
-        gameApplication.AfterStop += () =>
+        terminaApplication.AfterStop += () =>
         {
             foreach (var env in environments.Values)
             {
@@ -122,17 +122,17 @@ public static class StateMachineExtensions
     }
 
     public static void SetState<TKey>(
-        this TerminaApplicationContext gameContext,
+        this TerminaApplicationContext terminaApplicationContext,
         TKey state) where TKey : notnull
     {
-        var stateContext = gameContext.Services.GetStateContext<TKey>();
+        var stateContext = terminaApplicationContext.Services.GetStateContext<TKey>();
         stateContext?.SetState(state, true);
     }
     public static void SetState<TKey>(
-        this TerminaApplication gameApplication,
+        this TerminaApplication terminaApplication,
         TKey state) where TKey : notnull
     {
-        var stateContext = gameApplication.Services.GetStateContext<TKey>();
+        var stateContext = terminaApplication.Services.GetStateContext<TKey>();
         stateContext?.SetState(state, true);
     }
 

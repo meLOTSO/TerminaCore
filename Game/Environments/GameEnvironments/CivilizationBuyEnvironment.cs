@@ -154,7 +154,7 @@ public class CivilizationBuyEnvironment : TerminaEnvironmentBase, IControl, IDra
                 SelectEntity();
                 break;
             case ConsoleKey.E when !_showOutput:
-                GameContext.SetState(GameState.CivilizationMenu);
+                TerminaApplicationContext.SetState(GameState.CivilizationMenu);
                 break;
         }
     }
@@ -175,8 +175,8 @@ public class CivilizationBuyEnvironment : TerminaEnvironmentBase, IControl, IDra
         }
         else
         {
-            GameContext.Entities.GetEntity<EntityForBuyBag>().Value!.EntityForBuy = _selectedEntity;
-            GameContext.SetState(GameState.CivilizationAddEntity);
+            TerminaApplicationContext.Entities.GetEntity<EntityForBuyBag>().Value!.EntityForBuy = _selectedEntity;
+            TerminaApplicationContext.SetState(GameState.CivilizationAddEntity);
         }
     }
 

@@ -16,7 +16,7 @@ public class TerminaApplication : TerminaApplicationPipelineBase
 
     public ServiceCore.Abstract.IServiceProvider Services { get; init; } = new ServiceProvider();
     public IEntityProvider Entities { get; init; } = new EntityProvider();
-    public TerminaApplicationContext GameContext { get; private set; }
+    public TerminaApplicationContext TerminaApplicationContext { get; private set; }
     public UpdateContext UpdateContext { get; private set; }
     public ControlContext ControlContext { get; private set; }
     public DrawContext DrawContext { get; private set; }
@@ -34,15 +34,15 @@ public class TerminaApplication : TerminaApplicationPipelineBase
     public event Action? BeforeStop;
     public event Action? AfterStop;
 
-    public TerminaApplication(TerminaApplicationPipelineBase gameBase) : this()
+    public TerminaApplication(TerminaApplicationPipelineBase applicationPipelineBase) : this()
     {
-        UpdateCollection = new List<Delegates.UpdateDelegate>(gameBase.UpdateCollection);
-        OnKeyPressCollection = new List<Delegates.OnKeyPressDelegate>(gameBase.OnKeyPressCollection);
-        DrawCollection = new List<Delegates.DrawDelegate>(gameBase.DrawCollection);
+        UpdateCollection = new List<Delegates.UpdateDelegate>(applicationPipelineBase.UpdateCollection);
+        OnKeyPressCollection = new List<Delegates.OnKeyPressDelegate>(applicationPipelineBase.OnKeyPressCollection);
+        DrawCollection = new List<Delegates.DrawDelegate>(applicationPipelineBase.DrawCollection);
     }
     public TerminaApplication()
     {
-        GameContext = new TerminaApplicationContext(this);
+        TerminaApplicationContext = new TerminaApplicationContext(this);
         UpdateContext = new UpdateContext(this);
         ControlContext = new ControlContext(this);
         DrawContext = new DrawContext(this);

@@ -2,12 +2,12 @@ namespace TerminaCore.TerminaApplicationCore.Abstract;
 
 public abstract class ContextBase
 {
-    protected readonly TerminaApplication GameApplication;
+    protected readonly TerminaApplication TerminaApplication;
 
-    public ServiceCore.Abstract.IServiceProvider Services => GameApplication.Services;
+    public ServiceCore.Abstract.IServiceProvider Services => TerminaApplication.Services;
 
-    public ContextBase(TerminaApplication gameApplication)
+    public ContextBase(TerminaApplication terminaApplication)
     {
-        GameApplication = gameApplication;
+        TerminaApplication = terminaApplication;
     }
 }

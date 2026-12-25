@@ -49,13 +49,13 @@ public class HeroStepEnvironment : TerminaEnvironmentBase, IControl, IDrawable, 
             case ConsoleKey.V: _showBtnLabels = !_showBtnLabels; break;
             case ConsoleKey.E:
                 ResetHeroPosition();
-                GameContext.SetState(GameState.CivilizationAttack);
+                TerminaApplicationContext.SetState(GameState.CivilizationAttack);
                 break;
             case ConsoleKey.Enter:
                 var hero = _activeHeroEntity.Value!.Hero!;
                 if (hero.X != _oldPos.X || hero.Y != _oldPos.Y)
-                    GameContext.Entities.GetEntity<AviableHeroes>().Value!.Walked(hero);
-                GameContext.SetState(GameState.HeroAttack);
+                    TerminaApplicationContext.Entities.GetEntity<AviableHeroes>().Value!.Walked(hero);
+                TerminaApplicationContext.SetState(GameState.HeroAttack);
                 break;
         }
     }

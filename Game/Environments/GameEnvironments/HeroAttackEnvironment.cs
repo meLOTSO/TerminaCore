@@ -43,7 +43,7 @@ public class HeroAttackEnvironment : TerminaEnvironmentBase, IControl, IDrawable
             case ConsoleKey.RightArrow: _enemiesIndexator.TryNextIndex(); break;
             case ConsoleKey.LeftArrow: _enemiesIndexator.TryPrevIndex(); break;
             case ConsoleKey.V: _showBtnLabels = !_showBtnLabels; break;
-            case ConsoleKey.E: GameContext.SetState(GameState.CivilizationAttack); break;
+            case ConsoleKey.E: TerminaApplicationContext.SetState(GameState.CivilizationAttack); break;
             case ConsoleKey.Enter: AttackEnemy(); break;
         }
     }
@@ -54,13 +54,13 @@ public class HeroAttackEnvironment : TerminaEnvironmentBase, IControl, IDrawable
 
         if (!_enemiesIndexator.TryGetCurrentValue(out (EntityBase Entity, CivilizationBag CivilizationBag) enemy))
         {
-            GameContext.SetState(GameState.CivilizationAttack);
+            TerminaApplicationContext.SetState(GameState.CivilizationAttack);
             return;
         }
 
-        GameContext.Entities.GetEntity<AviableHeroes>().Value!.Remove(hero);
-        GameContext.Entities.ReplaceEntity<ActiveHero>(new ActiveHero(hero, _activeHeroEntity.Value!.HeroCivilizationBag, enemy.Entity, enemy.CivilizationBag));
-        GameContext.SetState(GameState.TryAttackEnemy);
+        TerminaApplicationContext.Entities.GetEntity<AviableHeroes>().Value!.Remove(hero);
+        TerminaApplicationContext.Entities.ReplaceEntity<ActiveHero>(new ActiveHero(hero, _activeHeroEntity.Value!.HeroCivilizationBag, enemy.Entity, enemy.CivilizationBag));
+        TerminaApplicationContext.SetState(GameState.TryAttackEnemy);
     }
 
     public void OnOpen()
@@ -87,11 +87,11 @@ public class HeroAttackEnvironment : TerminaEnvironmentBase, IControl, IDrawable
 
         if (_enemies.Count == 0)
         {
-            var aviableHeroes = GameContext.Entities.GetEntity<AviableHeroes>().Value!;
+            var aviableHeroes = TerminaApplicationContext.Entities.GetEntity<AviableHeroes>().Value!;
             if (aviableHeroes.IsWalked(activeHero))
                 aviableHeroes.Remove(activeHero);
 
-            GameContext.SetState(aviableHeroes.Heroes.Count == 0
+            TerminaApplicationContext.SetState(aviableHeroes.Heroes.Count == 0
                 ? GameState.CivilizationMenu
                 : GameState.CivilizationAttack);
         }

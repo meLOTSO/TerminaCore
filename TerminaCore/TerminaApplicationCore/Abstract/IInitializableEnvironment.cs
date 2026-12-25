@@ -4,5 +4,5 @@ namespace TerminaCore.TerminaApplicationCore.Abstract;
 
 public interface IInitializableEnvironment : ITerminaEnvironment
 {
-    public void Initialize(TerminaApplicationContext gameContext);
+    public void Initialize(TerminaApplicationContext terminaApplicationContext);
 }

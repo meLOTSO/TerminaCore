@@ -31,7 +31,7 @@ public class CivilizationWinEnvironment : TerminaEnvironmentBase, IDrawable, ICo
     {
         if (controlContext.Key == ConsoleKey.Enter)
         {
-            GameContext.SetState(GameState.Menu);
+            TerminaApplicationContext.SetState(GameState.Menu);
         }
     }
 

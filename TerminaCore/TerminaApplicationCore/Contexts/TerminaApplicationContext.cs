@@ -4,13 +4,13 @@ namespace TerminaCore.TerminaApplicationCore.Contexts;
 
 public class TerminaApplicationContext : TerminaApplicationCore.Abstract.ContextBase
 {
-    public int DeltaTimeMS => GameApplication.TargetDeltaTimeMS;
-    public float DeltaTimeSeconds => GameApplication.DeltaTimeSeconds;
-    public IEntityProvider Entities => GameApplication.Entities;
+    public int DeltaTimeMS => TerminaApplication.TargetDeltaTimeMS;
+    public float DeltaTimeSeconds => TerminaApplication.DeltaTimeSeconds;
+    public IEntityProvider Entities => TerminaApplication.Entities;
 
-    public TerminaApplicationContext(TerminaApplication gameApplication) : base(gameApplication)
+    public TerminaApplicationContext(TerminaApplication terminaApplication) : base(terminaApplication)
     {
     }
 
-    public void Stop() => GameApplication.Stop();
+    public void Stop() => TerminaApplication.Stop();
 }

@@ -9,7 +9,7 @@ public class ControlContext : TerminaApplicationCore.Abstract.ContextBase
     public char KeyChar { get; set; }
     public bool Pressed { get; set; }
 
-    public ControlContext(TerminaApplication gameApplication) : base(gameApplication)
+    public ControlContext(TerminaApplication terminaApplication) : base(terminaApplication)
     {
     }
 }

@@ -4,9 +4,9 @@ namespace TerminaCore.TerminaApplicationCore.Contexts;
 
 public class UpdateContext : ContextBase
 {
-    public float DeltaTime => GameApplication.DeltaTimeSeconds;
+    public float DeltaTime => TerminaApplication.DeltaTimeSeconds;
 
-    public UpdateContext(TerminaApplication gameApplication) : base(gameApplication)
+    public UpdateContext(TerminaApplication terminaApplication) : base(terminaApplication)
     {
     }
 }

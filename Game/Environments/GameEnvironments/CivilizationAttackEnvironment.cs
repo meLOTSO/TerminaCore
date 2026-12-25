@@ -62,7 +62,7 @@ public class CivilizationAttackEnvironment : TerminaEnvironmentBase, IDrawable, 
             case ConsoleKey.LeftArrow when !_outputShow: _heroesIndexator.TryPrevIndex(); break;
             case ConsoleKey.RightArrow when !_outputShow: _heroesIndexator.TryNextIndex(); break;
             case ConsoleKey.Enter when !_outputShow: SelectHero(); break;
-            case ConsoleKey.E when !_outputShow: GameContext.SetState(GameState.CivilizationMenu); break;
+            case ConsoleKey.E when !_outputShow: TerminaApplicationContext.SetState(GameState.CivilizationMenu); break;
             case ConsoleKey.V: _showButtonsLabels = !_showButtonsLabels; break;
         }
     }
@@ -75,11 +75,11 @@ public class CivilizationAttackEnvironment : TerminaEnvironmentBase, IDrawable, 
             _outputShow = true;
             return;
         }
-        GameContext.Entities.ReplaceEntity<ActiveHero>(new ActiveHero(hero!, _activeCivilizationBag));
+        TerminaApplicationContext.Entities.ReplaceEntity<ActiveHero>(new ActiveHero(hero!, _activeCivilizationBag));
         if (_heroesEntity.Value!.IsWalked(hero!))
-            GameContext.SetState(GameState.HeroAttack);
+            TerminaApplicationContext.SetState(GameState.HeroAttack);
         else
-            GameContext.SetState(GameState.HeroStep);
+            TerminaApplicationContext.SetState(GameState.HeroStep);
     }
 
     public void OnOpen()

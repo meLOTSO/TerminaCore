@@ -19,19 +19,19 @@ public static class GraphicExtensions
         return services;
     }
 
-    public static TerminaApplication UseASCIIGraphic(this TerminaApplication gameApplication)
+    public static TerminaApplication UseASCIIGraphic(this TerminaApplication terminaApplication)
     {
-        Canvas? canvas = gameApplication.Services.GetService<Canvas>() ?? throw new Exception("Сервис 'Canvas' не был добавлен. Воспользуйтесь AddASCIIGraphis.");
+        Canvas? canvas = terminaApplication.Services.GetService<Canvas>() ?? throw new Exception("Сервис 'Canvas' не был добавлен. Воспользуйтесь AddASCIIGraphis.");
 
-        gameApplication.BeforeDraw += canvas.Clear;
-        gameApplication.AfterDraw += () => canvas.Render();
-        gameApplication.AfterDraw += canvas.Display;
-        gameApplication.AfterStop += () =>
+        terminaApplication.BeforeDraw += canvas.Clear;
+        terminaApplication.AfterDraw += () => canvas.Render();
+        terminaApplication.AfterDraw += canvas.Display;
+        terminaApplication.AfterStop += () =>
         {
             Console.ResetColor();
             Console.CursorVisible = true;
         };
-        return gameApplication;
+        return terminaApplication;
     }
 
     public static void Draw(this DrawContext context, Texture texture)

@@ -40,7 +40,7 @@ public class ActiveCivilizationBankCoreEnvironment : TerminaEnvironmentBase, IDr
 
     public void OnKeyPress(ControlContext controlContext)
     {
-        if (controlContext.Key == ConsoleKey.V && GameContext.Services.GetStateContext<GameState>()!.CurrentState != GameState.CivilizationBuy)
+        if (controlContext.Key == ConsoleKey.V && TerminaApplicationContext.Services.GetStateContext<GameState>()!.CurrentState != GameState.CivilizationBuy)
         {
             _show = !_show;
         }

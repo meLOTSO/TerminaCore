@@ -133,7 +133,7 @@ public class NewGameEnvironment : TerminaEnvironmentBase, IDrawable, IControl, I
 
         if (controlContext.Key == ConsoleKey.Escape && !Option.IsActive)
         {
-            GameContext.SetState(GameState.Menu);
+            TerminaApplicationContext.SetState(GameState.Menu);
             return;
         }
 
@@ -146,7 +146,7 @@ public class NewGameEnvironment : TerminaEnvironmentBase, IDrawable, IControl, I
         if (controlContext.Key == ConsoleKey.S && !_inputAvailable && StartAvailable())
         {
             ApplyCivilizations();
-            GameContext.SetState(GameState.CivilizationMenu);
+            TerminaApplicationContext.SetState(GameState.CivilizationMenu);
             return;
         }
 
@@ -200,7 +200,7 @@ public class NewGameEnvironment : TerminaEnvironmentBase, IDrawable, IControl, I
         TabIndexator.Reset();
         TabIndexator.GetCurrentValueOrDefault()?.ApplyOnIndexIn();
 
-        InitializeMap(GameContext);
+        InitializeMap(TerminaApplicationContext);
     }
 
     public override void Initialize(TerminaApplicationContext context)
@@ -323,7 +323,7 @@ public class NewGameEnvironment : TerminaEnvironmentBase, IDrawable, IControl, I
 
         InitAviableHeroes(_civInterf);
         CivilizationKingDieRulesApply(_civInterf);
-        GameContext.Entities.ReplaceEntity<CivilizationsInterface>(_civInterf);
+        TerminaApplicationContext.Entities.ReplaceEntity<CivilizationsInterface>(_civInterf);
         SetKingsRandomPositions();
     }
 
@@ -341,8 +341,8 @@ public class NewGameEnvironment : TerminaEnvironmentBase, IDrawable, IControl, I
 
     private void OpenWinPage(CivilizationBag bag)
     {
-        GameContext.Entities.ReplaceEntity<CivilizationWinInfo>(new CivilizationWinInfo(bag));
-        GameContext.SetState(GameState.CivilizationWin);
+        TerminaApplicationContext.Entities.ReplaceEntity<CivilizationWinInfo>(new CivilizationWinInfo(bag));
+        TerminaApplicationContext.SetState(GameState.CivilizationWin);
     }
 
     private void InitAviableHeroes(CivilizationsInterface civilizationsInterface)
@@ -354,7 +354,7 @@ public class NewGameEnvironment : TerminaEnvironmentBase, IDrawable, IControl, I
             hero.BackgroundColor = ConsoleColor.DarkGray;
         };
 
-        GameContext.Entities.ReplaceEntity<AviableHeroes>(ha);
+        TerminaApplicationContext.Entities.ReplaceEntity<AviableHeroes>(ha);
 
         civilizationsInterface.OnCivilizationChange += value =>
         {

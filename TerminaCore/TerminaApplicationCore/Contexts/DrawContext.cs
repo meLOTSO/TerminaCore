@@ -2,7 +2,7 @@ namespace TerminaCore.TerminaApplicationCore.Contexts;
 
 public class DrawContext : TerminaApplicationCore.Abstract.ContextBase
 {
-    public DrawContext(TerminaApplication gameApplication) : base(gameApplication)
+    public DrawContext(TerminaApplication terminaApplication) : base(terminaApplication)
     {
     }
 }

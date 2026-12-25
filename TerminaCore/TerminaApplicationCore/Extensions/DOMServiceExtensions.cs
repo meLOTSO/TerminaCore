@@ -16,16 +16,16 @@ public static class DOMServiceExtensions
         return services;
     }
 
-    public static TerminaApplication UseDOMModel(this TerminaApplication gameApplication)
+    public static TerminaApplication UseDOMModel(this TerminaApplication terminaApplication)
     {
-        var dom = gameApplication.Services.GetService<ModelTree>();
+        var dom = terminaApplication.Services.GetService<ModelTree>();
 
         if (dom is null)
             throw new Exception("Сервис 'ModelTree' не был добавлен. Воспользуйтесь AddDOMModel.");
 
-        gameApplication.BeforeDraw += dom.Update;
+        terminaApplication.BeforeDraw += dom.Update;
 
-        return gameApplication;
+        return terminaApplication;
     }
 
     public static ModelTree GetDOM(this TerminaApplicationContext context)

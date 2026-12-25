@@ -25,24 +25,24 @@ public class TerminaApplicationBuilder : TerminaApplicationPipelineBase
     public List<DrawDelegate> Draws { get => DrawCollection; set => DrawCollection = value; }
 
     // Создание фабрики для сущности
-    public TerminaApplicationBuilder UseGameEnvironment<T>(SceneFunctions gameFunctions = SceneFunctions.All) where T : class, ITerminaEnvironment, new()
+    public TerminaApplicationBuilder UseGameEnvironment<T>(SceneFunctions sceneFunctions = SceneFunctions.All) where T : class, ITerminaEnvironment, new()
     {
         _environmentFactories.Add(typeof(T), () => new T());
-        _environmentGameFunctions.Add(typeof(T), gameFunctions);
+        _environmentGameFunctions.Add(typeof(T), sceneFunctions);
         return this;
     }
 
     // регистрация игровых функций сущности
-    private static void RegisterEnvitonmentFunctions(TerminaApplication gameApplication, object entity, SceneFunctions gameFunctions)
+    private static void RegisterEnvitonmentFunctions(TerminaApplication terminaApplication, object entity, SceneFunctions sceneFunctions)
     {
-        if (gameFunctions.HasFlag(SceneFunctions.Update) && entity is IUpdateable u) gameApplication.UpdateCollection.Add(u.Update);
-        if (gameFunctions.HasFlag(SceneFunctions.OnKeyPress) && entity is IControl c) gameApplication.OnKeyPressCollection.Add(c.OnKeyPress);
-        if (gameFunctions.HasFlag(SceneFunctions.Draw) && entity is IDrawable d) gameApplication.DrawCollection.Add(d.Draw);
+        if (sceneFunctions.HasFlag(SceneFunctions.Update) && entity is IUpdateable u) terminaApplication.UpdateCollection.Add(u.Update);
+        if (sceneFunctions.HasFlag(SceneFunctions.OnKeyPress) && entity is IControl c) terminaApplication.OnKeyPressCollection.Add(c.OnKeyPress);
+        if (sceneFunctions.HasFlag(SceneFunctions.Draw) && entity is IDrawable d) terminaApplication.DrawCollection.Add(d.Draw);
     }
 
     public TerminaApplication Build()
     {
-        var game = new TerminaApplication(this)
+        var app = new TerminaApplication(this)
         {
             Services = _services.BuildServiceProvider(),
             Entities = _entitiesCollection.BuildEntityProvider()
@@ -52,19 +52,19 @@ public class TerminaApplicationBuilder : TerminaApplicationPipelineBase
         foreach ((Type environmentType, Func<object> factory) in _environmentFactories)
         {
             object environment = factory.Invoke();
-            RegisterEnvitonmentFunctions(game, environment, _environmentGameFunctions[environmentType]);
-            game.Entities.TryReleaseEntity(environmentType, environment);
+            RegisterEnvitonmentFunctions(app, environment, _environmentGameFunctions[environmentType]);
+            app.Entities.TryReleaseEntity(environmentType, environment);
             environments.Add(environment);
         }
         foreach (object environment in environments)
         {
             if (environment is IInitializableEnvironment initializableEnvironment)
             {
-                initializableEnvironment.Initialize(game.GameContext);
+                initializableEnvironment.Initialize(app.TerminaApplicationContext);
             }
         }
 
-        game.AfterStop += () =>
+        app.AfterStop += () =>
         {
             foreach (var env in environments)
             {
@@ -73,6 +73,6 @@ public class TerminaApplicationBuilder : TerminaApplicationPipelineBase
             }
         };
 
-        return game;
+        return app;
     }
 }

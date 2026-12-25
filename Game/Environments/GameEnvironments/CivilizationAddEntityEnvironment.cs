@@ -107,11 +107,11 @@ public class CivilizationAddEntityEnvironment : TerminaEnvironmentBase, IControl
             _output.Hide();
             if (!_notFoundPositionForAdd)
                 AddEntity();
-            GameContext.SetState(GameState.CivilizationMenu);
+            TerminaApplicationContext.SetState(GameState.CivilizationMenu);
         }
         else if (controlContext.Key == ConsoleKey.E)
         {
-            GameContext.SetState(GameState.CivilizationMenu);
+            TerminaApplicationContext.SetState(GameState.CivilizationMenu);
         }
         else if (controlContext.Key == ConsoleKey.V)
         {
@@ -346,7 +346,7 @@ public class CivilizationAddEntityEnvironment : TerminaEnvironmentBase, IControl
             hero.StepAreaTexture.ZIndex = -1;
             hero.DamageAreaTexture.ZIndex = -1;
 
-            GameContext.Entities.GetEntity<AviableHeroes>().Value!.Add(hero);
+            TerminaApplicationContext.Entities.GetEntity<AviableHeroes>().Value!.Add(hero);
         }
 
         _activeCivilizationBag.CivilizationModel.BankCore.ApplyIntention();

@@ -44,8 +44,8 @@ public class CivilizationMenuEnvironment : TerminaEnvironmentBase, IControl, IDr
     {
         switch (controlContext.Key)
         {
-            case ConsoleKey.A when _buttonAttackAvailable: GameContext.SetState(GameState.CivilizationAttack); break;
-            case ConsoleKey.B: GameContext.SetState(GameState.CivilizationBuy); break;
+            case ConsoleKey.A when _buttonAttackAvailable: TerminaApplicationContext.SetState(GameState.CivilizationAttack); break;
+            case ConsoleKey.B: TerminaApplicationContext.SetState(GameState.CivilizationBuy); break;
             case ConsoleKey.N: NextCivilization(); break;
             case ConsoleKey.E when controlContext.Modifiers.HasFlag(ConsoleModifiers.Control): ExitGame(); break;
             case ConsoleKey.V: ViewMode(); break;
@@ -60,7 +60,7 @@ public class CivilizationMenuEnvironment : TerminaEnvironmentBase, IControl, IDr
 
     private void ExitGame()
     {
-        GameContext.SetState(GameState.Menu);
+        TerminaApplicationContext.SetState(GameState.Menu);
     }
 
     private void ViewMode()
@@ -95,7 +95,7 @@ public class CivilizationMenuEnvironment : TerminaEnvironmentBase, IControl, IDr
 
     private void TestAttackAvailableOnOpen()
     {
-        var availableHeroes = GameContext.Entities.GetEntity<AviableHeroes>().Value!;
+        var availableHeroes = TerminaApplicationContext.Entities.GetEntity<AviableHeroes>().Value!;
         ButtonAttackAvailable = availableHeroes.Heroes.Count > 0;
     }
 

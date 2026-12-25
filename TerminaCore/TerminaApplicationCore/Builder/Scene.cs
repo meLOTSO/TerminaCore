@@ -19,13 +19,13 @@ public class Scene : IScene
     public OnKeyPressDelegate? OnKeyPress { get => _onKeyPress; set => _onKeyPress = value; }
     public KeyValuePair<Type, Func<object>> FactoryItem { get => _factoryItem; }
 
-    public SceneFunctions GameFunctions { get; set; } = SceneFunctions.All;
+    public SceneFunctions SceneFunctions { get; set; } = SceneFunctions.All;
 
-    public static Scene FromEnvironment<T>(SceneFunctions gameFunctions = SceneFunctions.All) where T : class, ITerminaEnvironment, new()
+    public static Scene FromEnvironment<T>(SceneFunctions sceneFunctions = SceneFunctions.All) where T : class, ITerminaEnvironment, new()
     {
         var gameScene = new Scene();
         gameScene.UseEnvironment<T>(() => new T());
-        gameScene.GameFunctions = gameFunctions;
+        gameScene.SceneFunctions = sceneFunctions;
         return gameScene;
     }
 
