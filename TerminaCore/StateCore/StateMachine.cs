@@ -9,6 +9,8 @@ public class StateMachine<TKey, TValue> where TKey : notnull
     private ICollection<TValue> _currentValues = [];
     private TKey? _nextState;
     private bool _hasPendingTransition = false;
+    private bool _hasCurrentState = false;
+    public bool HasPreviousState { get; private set; }
 
     protected event StateChangedDelegate<TKey, TValue>? StateChangedEvent = null;
 
@@ -70,8 +72,10 @@ public class StateMachine<TKey, TValue> where TKey : notnull
 
     public StateBag<TKey, TValue> TransitionTo(TKey toState)
     {
-        PreviousState = _currentState;
+        HasPreviousState = _hasCurrentState;
+        PreviousState = _hasCurrentState ? _currentState : default;
         _currentState = toState;
+        _hasCurrentState = true;
         _currentValues = StateValueData.GetValueOrDefault(toState) ?? [];
 
         StateBag = new StateBag<TKey, TValue>

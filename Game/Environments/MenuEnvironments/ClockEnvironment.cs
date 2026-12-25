@@ -1,11 +1,12 @@
 using System;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
+using TerminaCore.Graphics.Enums;
 using TerminaCore.Graphics.Style;
 
-public class ClockEnvironment : GameEnvironmentBase, IDrawable, IUpdateable
+public class ClockEnvironment : TerminaEnvironmentBase, IDrawable, IUpdateable
 {
     private readonly Nums _nums;
     private int _lastSecond = -1;
@@ -65,7 +66,7 @@ public class ClockEnvironment : GameEnvironmentBase, IDrawable, IUpdateable
         dest.BackgroundColor = src.BackgroundColor;
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
 

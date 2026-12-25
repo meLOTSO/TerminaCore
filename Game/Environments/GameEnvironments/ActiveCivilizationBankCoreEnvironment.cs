@@ -4,15 +4,15 @@ using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Enums;
 using TerminaCore.DOMCore.Style;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Builder;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Builder;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 using TerminaCore.StateCore;
 
-public class ActiveCivilizationBankCoreEnvironment : GameEnvironmentBase, IDrawable, IOpenEnvironment, IControl
+public class ActiveCivilizationBankCoreEnvironment : TerminaEnvironmentBase, IDrawable, IOpenEnvironment, IControl
 {
     private const int CIV_TYPE_LENGTH = 10;
     private const int CIV_NAME_LENGTH = 20;
@@ -24,6 +24,7 @@ public class ActiveCivilizationBankCoreEnvironment : GameEnvironmentBase, IDrawa
     private Texture _bankBgTexture = null!;
     private Texture _civType = null!;
     private Texture _civName = null!;
+    private CivilizationsInterface? _prevCivInterface = null;
 
     public void Draw(DrawContext context)
     {
@@ -45,17 +46,27 @@ public class ActiveCivilizationBankCoreEnvironment : GameEnvironmentBase, IDrawa
         }
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
 
+        if (_civilizationInterfaceEntity is not null)
+            _civilizationInterfaceEntity.OnValueChanged -= OnCivilizationInterfaceChangeHandler;
+
         _civilizationInterfaceEntity = context.Entities.GetEntity<CivilizationsInterface>();
-        _civilizationInterfaceEntity.OnValueChanged += civInter =>
-        {
-            if (civInter is null) return;
-            InitializeBankCore();
-            civInter.OnCivilizationChange += OnCivilizationChangeHandler;
-        };
+        _civilizationInterfaceEntity.OnValueChanged += OnCivilizationInterfaceChangeHandler;
+    }
+
+    private void OnCivilizationInterfaceChangeHandler(CivilizationsInterface? civInter)
+    {
+        if (_prevCivInterface is not null)
+            _prevCivInterface.OnCivilizationChange -= OnCivilizationChangeHandler;
+
+        _prevCivInterface = civInter;
+
+        if (civInter is null || civInter.CivilizationBags.Count == 0) return;
+        InitializeBankCore();
+        civInter.OnCivilizationChange += OnCivilizationChangeHandler;
     }
 
     public void OnOpen()

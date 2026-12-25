@@ -1,6 +1,6 @@
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 
 namespace Game.Display;
@@ -28,23 +28,29 @@ public class Output : IDrawable
 
     public void SetText(string text)
     {
-        Span<string> words = text.Split(' ').AsSpan();
-
-        Array.Fill(Texture.Buffer, ' ');
-        int lineLen = 0;
-        int stride = 0;
-        for (int i = 0; i < words.Length; i++)
+        int rowStride = Texture.Width + 1;
+        for (int r = 0; r < Texture.Height; r++)
         {
-            if (lineLen + words[i].Length <= Texture.Width)
+            Texture.Buffer.AsSpan(r * rowStride, Texture.Width).Fill(' ');
+            Texture.Buffer[r * rowStride + Texture.Width] = '\n';
+        }
+
+        string[] words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        int row = 0;
+        int col = 0;
+
+        foreach (string word in words)
+        {
+            if (col > 0 && col + word.Length > Texture.Width)
             {
-                words[i].CopyTo(Texture.Buffer.AsSpan(lineLen + stride));
-                lineLen += words[i].Length + 1;
+                row++;
+                col = 0;
             }
-            else
-            {
-                stride = Texture.Width;
-                lineLen = 0;
-            }
+            if (row >= Texture.Height) break;
+
+            int len = Math.Min(word.Length, Texture.Width - col);
+            word.AsSpan(0, len).CopyTo(Texture.Buffer.AsSpan(row * rowStride + col, len));
+            col += len + 1;
         }
     }
 

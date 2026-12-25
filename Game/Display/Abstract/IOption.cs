@@ -1,5 +1,5 @@
 using Game.Display.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
 using TerminaCore.Graphics;
 
 public interface IOption<T>

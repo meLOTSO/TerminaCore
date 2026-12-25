@@ -3,17 +3,18 @@ using Game.Display;
 using Game.Entities.Abstract;
 using Game.Entities.Civilizations;
 using Game.Entities.Civilizations.Enums;
+using Game.Environments;
 using Game.Tools.Abstract;
 using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Enums;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 
-public class CivilizationAttackEnvironment : GameEnvironmentBase, IDrawable, IControl, IOpenEnvironment, IExitEnvironment
+public class CivilizationAttackEnvironment : TerminaEnvironmentBase, IDrawable, IControl, IOpenEnvironment, IExitEnvironment
 {
     private const int GAP = 4;
 
@@ -113,11 +114,16 @@ public class CivilizationAttackEnvironment : GameEnvironmentBase, IDrawable, ICo
         _outputShow = false;
         _showButtonsLabels = true;
 
-        if (_heroesIndexator.TryGetCurrentValue(out HeroBase? hero))
-            hero!.Texture.BackgroundColor = _defaultHeroBgColor;
+        if (_heroesIndexator.TryGetCurrentValue(out HeroBase? hero) && hero is not null)
+        {
+            if (_heroesEntity.Value!.Heroes.ContainsKey(hero))
+                OnIndexOutHandler(hero);
+            else
+                hero.Texture.BackgroundColor = ConsoleColor.DarkGray;
+        }
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
         var canvas = context.GetCanvasRequired();

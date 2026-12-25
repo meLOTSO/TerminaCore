@@ -409,6 +409,12 @@ public class StyleConfiguration
             _node.Texture.Y = Y + _styleEditor.ByPositionStrideY;
             return;
         }
+        else if (Position == Enums.Position.Fixed)
+        {
+            _node.Texture.X = X;
+            _node.Texture.Y = Y;
+            return;
+        }
 
         if (_node.Parent is null)
         {

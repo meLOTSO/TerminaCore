@@ -4,12 +4,13 @@ using System.Text;
 using Game.Display.Abstract;
 using Game.Display.Enums;
 using TerminaCore.DOMCore;
-using TerminaCore.DOMCore.Enums;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 using TerminaCore.Graphics.Style;
+using TerminaCore.TerminaApplicationCore.Enums;
+using TerminaCore.Graphics.Enums;
 
 namespace Game.Display;
 
@@ -18,7 +19,7 @@ public class Input : IInput, IDrawable, IUpdateable, IControl
     private int _currIndex = 0;
     private Tools.Timer _timer;
 
-    public FrozenSet<char> AviableSymbols = new HashSet<char>("1234567890 qwertyuiopasdfghjklzxcvbnmйцукенгшщзхъфывапролджэячсмитьбю").ToFrozenSet();
+    public FrozenSet<char> AviableSymbols = new HashSet<char>("1234567890 qwertyuiopasdfghjklzxcvbnmйцукеёнгшщзхъфывапролджэячсмитьбю").ToFrozenSet();
     public Texture InputTexture { get; }
     public Texture LabelTexture { get; }
     public Texture CurrentCharTexture { get; } = new Texture(" ") { IgnoreSet = new() };
@@ -76,7 +77,7 @@ public class Input : IInput, IDrawable, IUpdateable, IControl
 
         drawContext.Draw(InputTexture);
 
-        if (ShowBlick)
+        if (ShowBlick && _currIndex < MaxLength)
             drawContext.Draw(CurrentCharTexture);
     }
 
@@ -175,7 +176,7 @@ public class Input : IInput, IDrawable, IUpdateable, IControl
         UpdateCurrentCharIndexTexture();
     }
 
-    protected virtual void SetLabelPositionTop(Position justifyContent = Position.Start)
+    protected virtual void SetLabelPositionTop(TerminaCore.Graphics.Enums.Position justifyContent = TerminaCore.Graphics.Enums.Position.Start)
     {
         Style.ToPositionByWidth(LabelTexture, InputTexture, justifyContent);
         LabelTexture.Y = InputTexture.Y - 1 - InputMargin;

@@ -1,0 +1,3 @@
+namespace TerminaCore.TerminaApplicationCore.Delegates;
+
+public delegate void OnKeyPressDelegate(TerminaApplicationCore.Contexts.ControlContext controlContext);

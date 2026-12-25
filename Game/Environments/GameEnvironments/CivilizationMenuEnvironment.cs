@@ -5,26 +5,46 @@ using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Enums;
 using TerminaCore.DOMCore.Style;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 
 namespace Game.Environments;
 
-public class CivilizationMenuEnvironment : GameEnvironmentBase, IControl, IDrawable
+public class CivilizationMenuEnvironment : TerminaEnvironmentBase, IControl, IDrawable, IOpenEnvironment
 {
+    private const ConsoleColor ACTIVE_BTN_FG_COLOR = ConsoleColor.Gray;
+    private const ConsoleColor ACTIVE_BTN_BG_COLOR = ConsoleColor.Black;
+    private const ConsoleColor DISABLE_BTN_BG_COLOR = ConsoleColor.DarkGray;
+
     private Entity<CivilizationsInterface> _civilizationsInterfaceEntity = null!;
     private Entity<MapNode> _mapNodeEntity = null!;
     private bool _showButtonsLabel = true;
+    private bool _buttonAttackAvailable = true;
     private Texture _viewModeBtnLabelTexture = new Texture("[V]iew_mode", ConsoleColor.Gray, ConsoleColor.Black);
+    private Texture _attackBtnLabelTexture = new Texture("[A]ttack", ConsoleColor.Gray, ConsoleColor.Black);
     private ModelNode _buttonLabelsNode { get; set; } = null!;
+
+    public bool ButtonAttackAvailable
+    {
+        get => _buttonAttackAvailable;
+        set
+        {
+            _buttonAttackAvailable = value;
+            if (value)
+                _attackBtnLabelTexture.BackgroundColor = ACTIVE_BTN_BG_COLOR;
+            else
+                _attackBtnLabelTexture.BackgroundColor = DISABLE_BTN_BG_COLOR;
+        }
+    }
 
     public void OnKeyPress(ControlContext controlContext)
     {
         switch (controlContext.Key)
         {
-            case ConsoleKey.A: GameContext.SetState(GameState.CivilizationAttack); break;
+            case ConsoleKey.A when _buttonAttackAvailable: GameContext.SetState(GameState.CivilizationAttack); break;
             case ConsoleKey.B: GameContext.SetState(GameState.CivilizationBuy); break;
             case ConsoleKey.N: NextCivilization(); break;
             case ConsoleKey.E when controlContext.Modifiers.HasFlag(ConsoleModifiers.Control): ExitGame(); break;
@@ -34,6 +54,7 @@ public class CivilizationMenuEnvironment : GameEnvironmentBase, IControl, IDrawa
 
     private void NextCivilization()
     {
+        ButtonAttackAvailable = true;
         _civilizationsInterfaceEntity.Value!.NextCivilization();
     }
 
@@ -55,7 +76,7 @@ public class CivilizationMenuEnvironment : GameEnvironmentBase, IControl, IDrawa
         context.Draw(_viewModeBtnLabelTexture);
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
         var canvas = context.GetCanvasRequired();
@@ -66,12 +87,24 @@ public class CivilizationMenuEnvironment : GameEnvironmentBase, IControl, IDrawa
         InitializeButtonsMenuModel(canvas);
     }
 
+    public void OnOpen()
+    {
+        _showButtonsLabel = true;
+        TestAttackAvailableOnOpen();
+    }
+
+    private void TestAttackAvailableOnOpen()
+    {
+        var availableHeroes = GameContext.Entities.GetEntity<AviableHeroes>().Value!;
+        ButtonAttackAvailable = availableHeroes.Heroes.Count > 0;
+    }
+
     private void InitializeButtonsMenuModel(Canvas canvas)
     {
         _buttonLabelsNode = new ModelNode(new Texture(canvas.Width, 1));
         const int GAP = 4;
 
-        var attackBtnLabel = new ModelNode(new Texture("[A]ttack", ConsoleColor.Gray, ConsoleColor.Black));
+        var attackBtnLabel = new ModelNode(_attackBtnLabelTexture);
         var buildBtnLabel = new ModelNode(new Texture("[B]uy", ConsoleColor.Gray, ConsoleColor.Black));
         var nextBtnLabel = new ModelNode(new Texture("[N]ext", ConsoleColor.Gray, ConsoleColor.Black));
         var exitBtnLabel = new ModelNode(new Texture("[CTRL+E]xit_game", ConsoleColor.Gray, ConsoleColor.Black));

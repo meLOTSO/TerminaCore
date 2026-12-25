@@ -57,13 +57,18 @@ public class Radio
         var removed = Buttons.Remove(button);
         if (removed)
         {
-            var (OnFocusIn, OnFocusOut, OnClick) = _handlers[button];
-            button.OnFocusIn -= OnFocusIn;
-            button.OnFocusOut -= OnFocusOut;
-            button.OnClick -= OnClick;
+            if (_handlers.Remove(button, out var handlers))
+            {
+                button.OnFocusIn -= handlers.OnFocusIn;
+                button.OnFocusOut -= handlers.OnFocusOut;
+                button.OnClick -= handlers.OnClick;
+            }
+            if (_index >= Buttons.Count)
+                _index = Math.Max(0, Buttons.Count - 1);
         }
         return removed;
     }
+
     public bool RemoveButton(Texture texture)
     {
         var button = Buttons.FirstOrDefault(btn => btn.Texture == texture);
@@ -127,6 +132,7 @@ public class Radio
 
     public void ClickFocusedButton()
     {
+        if (Buttons.Count == 0) return;
         Buttons[Index].Click();
     }
 }

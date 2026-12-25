@@ -12,16 +12,16 @@ using Game.Tools.Abstract;
 using Game.Enums;
 using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Enums;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 using TerminaCore.Graphics.Style;
-using TerminaCore.GameCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract;
 using Game.Entities.Abstract;
 using Game.Entities.Civilizations.Abstract;
 
-public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpdateable, IOpenEnvironment
+public class NewGameEnvironment : TerminaEnvironmentBase, IDrawable, IControl, IUpdateable, IOpenEnvironment
 {
     private Texture _bg = null!;
     private Texture _map = null!;
@@ -36,7 +36,7 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
     {
         { CivilizationType.Elf, ConsoleColor.Magenta },
         { CivilizationType.Human, ConsoleColor.Blue },
-        { CivilizationType.Ork, ConsoleColor.DarkGreen },
+        { CivilizationType.Ork, ConsoleColor.DarkBlue },
         { CivilizationType.Vampyr, ConsoleColor.Red }
     };
 
@@ -187,13 +187,23 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
         ResetOption();
         Option.Reset();
         Option.Close();
-        TabIndexator.Reset();
-        _appliedCivilizations = new(new Texture(0, 0));
+
         _civilizationsCount = 0;
-        Initialize(GameContext);
+        _output.Hide();
+
+        while (_appliedCivilizations.Childs.Count > 0)
+            _appliedCivilizations.RemoveChild(_appliedCivilizations.Childs[0]);
+
+        foreach (var c in _controls)
+            c.ApplyOnIndexOut();
+
+        TabIndexator.Reset();
+        TabIndexator.GetCurrentValueOrDefault()?.ApplyOnIndexIn();
+
+        InitializeMap(GameContext);
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
 
@@ -403,7 +413,7 @@ public class NewGameEnvironment : GameEnvironmentBase, IDrawable, IControl, IUpd
         TabIndexator.GetCurrentValueOrDefault()?.ApplyOnIndexIn();
     }
 
-    private void InitializeMap(GameContext context)
+    private void InitializeMap(TerminaApplicationContext context)
     {
         var canvas = context.GetCanvasRequired();
         var map = new ModelNode(MapTextures.GetSea(canvas.Width, canvas.Height));

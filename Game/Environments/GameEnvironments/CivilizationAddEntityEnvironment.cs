@@ -11,14 +11,14 @@ using Game.Enums;
 using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Abstract;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Builder;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Builder;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 
-public class CivilizationAddEntityEnvironment : GameEnvironmentBase, IControl, IDrawable, IOpenEnvironment, IExitEnvironment
+public class CivilizationAddEntityEnvironment : TerminaEnvironmentBase, IControl, IDrawable, IOpenEnvironment, IExitEnvironment
 {
     private const int GAP = 4;
     private const char MASK_IGNORE_CHAR = '*';
@@ -38,7 +38,7 @@ public class CivilizationAddEntityEnvironment : GameEnvironmentBase, IControl, I
     private bool _notFoundPositionForAdd = false;
     private Texture _maskTexture = null!;
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
         _canvas = context.GetCanvasRequired();
@@ -327,6 +327,8 @@ public class CivilizationAddEntityEnvironment : GameEnvironmentBase, IControl, I
 
     private void AddEntity()
     {
+        if (!_entityForBuyBagEntity.Value!.IsSaleable) return;
+
         EntityBase? entity = _entityForBuyBagEntity.Value!.EntityForBuy switch
         {
             SalesEntities.Bank => _activeCivilizationBag.CivilizationModel.AddTower(TowerType.Bank),
@@ -348,6 +350,8 @@ public class CivilizationAddEntityEnvironment : GameEnvironmentBase, IControl, I
         }
 
         _activeCivilizationBag.CivilizationModel.BankCore.ApplyIntention();
+        _entityForBuyBagEntity.Value!.Clear();
+        _notFoundPositionForAdd = true;
     }
 
     private HeroBase AddHeroHandler(HeroType heroType)

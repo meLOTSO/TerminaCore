@@ -70,6 +70,8 @@ public class CivilizationsInterface
             if (_civilizationBags[i].CivilizationModel == civilizationModel)
             {
                 _civilizationBags.RemoveAt(i);
+                if (i <= _activeCivilizationIndex)
+                    _activeCivilizationIndex = Math.Max(0, _activeCivilizationIndex - 1);
                 break;
             }
         }

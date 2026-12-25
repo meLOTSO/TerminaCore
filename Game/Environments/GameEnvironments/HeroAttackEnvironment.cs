@@ -5,13 +5,13 @@ using Game.Entities.Civilizations.Enums;
 using Game.Tools.Abstract;
 using TerminaCore.DOMCore;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 
-public class HeroAttackEnvironment : GameEnvironmentBase, IControl, IDrawable, IOpenEnvironment, IExitEnvironment
+public class HeroAttackEnvironment : TerminaEnvironmentBase, IControl, IDrawable, IOpenEnvironment, IExitEnvironment
 {
     private const int GAP = 4;
     private const ConsoleColor BTN_FG_COLOR = ConsoleColor.Gray;
@@ -51,7 +51,6 @@ public class HeroAttackEnvironment : GameEnvironmentBase, IControl, IDrawable, I
     private void AttackEnemy()
     {
         var hero = _activeHeroEntity.Value!.Hero!;
-        GameContext.Entities.GetEntity<AviableHeroes>().Value!.Remove(hero);
 
         if (!_enemiesIndexator.TryGetCurrentValue(out (EntityBase Entity, CivilizationBag CivilizationBag) enemy))
         {
@@ -59,6 +58,7 @@ public class HeroAttackEnvironment : GameEnvironmentBase, IControl, IDrawable, I
             return;
         }
 
+        GameContext.Entities.GetEntity<AviableHeroes>().Value!.Remove(hero);
         GameContext.Entities.ReplaceEntity<ActiveHero>(new ActiveHero(hero, _activeHeroEntity.Value!.HeroCivilizationBag, enemy.Entity, enemy.CivilizationBag));
         GameContext.SetState(GameState.TryAttackEnemy);
     }
@@ -69,25 +69,33 @@ public class HeroAttackEnvironment : GameEnvironmentBase, IControl, IDrawable, I
         _enemiesIndexator.Reset();
         _enemies.Clear();
 
+        var activeHero = _activeHeroEntity.Value!.Hero!;
+
         foreach (var bag in _civilizationInterfaceEntity.Value!.CivilizationBags)
         {
             if (bag != _civilizationInterfaceEntity.Value!.ActiveCivilization)
             {
                 foreach (var hero in bag.CivilizationModel.Heroes)
-                    if (_activeHeroEntity.Value!.Hero!.DamageAreaTexture.IntersectsPixelPerfect(hero.Texture))
-                    {
+                    if (activeHero.DamageAreaTexture.IntersectsPixelPerfect(hero.Texture))
                         _enemies.Add((hero, bag));
-                    }
 
                 foreach (var tower in bag.CivilizationModel.Towers)
-                    if (_activeHeroEntity.Value!.Hero!.DamageAreaTexture.IntersectsPixelPerfect(tower.Texture))
-                    {
+                    if (activeHero.DamageAreaTexture.IntersectsPixelPerfect(tower.Texture))
                         _enemies.Add((tower, bag));
-                    }
             }
         }
 
-        if (_enemies.Count > 0)
+        if (_enemies.Count == 0)
+        {
+            var aviableHeroes = GameContext.Entities.GetEntity<AviableHeroes>().Value!;
+            if (aviableHeroes.IsWalked(activeHero))
+                aviableHeroes.Remove(activeHero);
+
+            GameContext.SetState(aviableHeroes.Heroes.Count == 0
+                ? GameState.CivilizationMenu
+                : GameState.CivilizationAttack);
+        }
+        else
         {
             OnIndexInHandler(_enemies[0]);
         }
@@ -101,7 +109,7 @@ public class HeroAttackEnvironment : GameEnvironmentBase, IControl, IDrawable, I
         }
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
         var canvas = context.GetCanvasRequired();
@@ -135,10 +143,11 @@ public class HeroAttackEnvironment : GameEnvironmentBase, IControl, IDrawable, I
 
     private void InitializeBtnLabels(Canvas canvas)
     {
-        _btnLabelsNode = new ModelNode(new Texture(canvas.Width - GAP * 2, canvas.Height));
+        _btnLabelsNode = new ModelNode(new Texture(canvas.Width - GAP * 2, 1));
 
         var moveBtnLabelNode = new ModelNode(new Texture("[<] [>]"));
         var enterBtnLabelNode = new ModelNode(new Texture("[Enter]-attack"));
+        var exitBtnLabelNode = new ModelNode(new Texture("[E]xit"));
         var viewModeBtnLabelNode = new ModelNode(_viewModeBtnLabelTexture);
 
         var leftNode = new ModelNode(new Texture(moveBtnLabelNode.Texture.Width + enterBtnLabelNode.Texture.Width + GAP, 1));
@@ -146,8 +155,13 @@ public class HeroAttackEnvironment : GameEnvironmentBase, IControl, IDrawable, I
         leftNode.AddChild(enterBtnLabelNode);
         leftNode.ApplyStyle(ModelNodeStyles.ButtonLabelsStyling);
 
+        var rightNode = new ModelNode(new Texture(exitBtnLabelNode.Texture.Width + viewModeBtnLabelNode.Texture.Width + GAP, 1));
+        rightNode.AddChild(exitBtnLabelNode);
+        rightNode.AddChild(viewModeBtnLabelNode);
+        rightNode.ApplyStyle(ModelNodeStyles.ButtonLabelsStyling);
+
         _btnLabelsNode.AddChild(leftNode);
-        _btnLabelsNode.AddChild(viewModeBtnLabelNode);
+        _btnLabelsNode.AddChild(rightNode);
 
         _btnLabelsNode.ApplyStyle(ModelNodeStyles.ButtonLabelsStyling);
         _btnLabelsNode.Style.X = GAP;
@@ -155,12 +169,15 @@ public class HeroAttackEnvironment : GameEnvironmentBase, IControl, IDrawable, I
 
         moveBtnLabelNode.Texture.ZIndex = 20;
         enterBtnLabelNode.Texture.ZIndex = 20;
+        exitBtnLabelNode.Texture.ZIndex = 20;
         viewModeBtnLabelNode.Texture.ZIndex = 20;
 
         moveBtnLabelNode.Style.Color = BTN_FG_COLOR;
         moveBtnLabelNode.Style.BackgroundColor = BTN_BG_COLOR;
         enterBtnLabelNode.Style.Color = BTN_FG_COLOR;
         enterBtnLabelNode.Style.BackgroundColor = BTN_BG_COLOR;
+        exitBtnLabelNode.Style.Color = BTN_FG_COLOR;
+        exitBtnLabelNode.Style.BackgroundColor = BTN_BG_COLOR;
         viewModeBtnLabelNode.Style.Color = BTN_FG_COLOR;
         viewModeBtnLabelNode.Style.BackgroundColor = BTN_BG_COLOR;
 

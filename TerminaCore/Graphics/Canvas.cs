@@ -112,7 +112,7 @@ public class Canvas
     public Texture Render()
     {
         // Сортировка текстур по ZIndex перед отрисовкой
-        Textures.Sort();
+        SortTextures();
 
         Span<char> canvasSpan = _renderCanvas.Buffer.AsSpan();
         int canvasStride = Width + 1;
@@ -221,6 +221,21 @@ public class Canvas
             // Переход на новую строку (если не последний ряд экрана)
             if (y < Height - 1)
                 Console.Out.WriteLine();
+        }
+    }
+
+    private void SortTextures()
+    {
+        for (int i = 1; i < Textures.Count; i++)
+        {
+            Texture key = Textures[i];
+            int j = i - 1;
+            while (j >= 0 && Textures[j].ZIndex > key.ZIndex)
+            {
+                Textures[j + 1] = Textures[j];
+                j--;
+            }
+            Textures[j + 1] = key;
         }
     }
 }

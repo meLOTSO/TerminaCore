@@ -7,6 +7,7 @@ public class StateContext<TKey, TValue> where TKey : notnull
     public TKey? PreviousState => _stateMachine.PreviousState;
     public TKey? CurrentState => _stateMachine.CurrentState;
     public ICollection<TValue> CurrentValues => _stateMachine.CurrentValues;
+    public bool HasPreviousState => _stateMachine.HasPreviousState;
 
 
     public StateContext(StateMachine<TKey, TValue> stateMachine)

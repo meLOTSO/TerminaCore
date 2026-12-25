@@ -19,12 +19,12 @@ public class ElfKingHero : KingHeroBase
         {true, true, true},
     };
 
-    public override int Damage { get; } = 3;
-    public override int AttackPlus { get; } = 0;
+    public override int Damage { get; } = 4;
+    public override int AttackPlus { get; } = 2;
     public override string Name { get; } = "Владыка леса";
     public override int SummarizeValue { get; } = 3;
-    public override int Health { get; protected set; } = 60;
-    public override int Armor { get; } = 14;
+    public override int Health { get; protected set; } = 34;
+    public override int Armor { get; } = 13;
 
     public ElfKingHero()
     {

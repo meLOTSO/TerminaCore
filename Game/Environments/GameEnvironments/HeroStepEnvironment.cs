@@ -1,13 +1,13 @@
 using Game.Entities.Civilizations;
 using TerminaCore.DOMCore;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 
-public class HeroStepEnvironment : GameEnvironmentBase, IControl, IDrawable, IOpenEnvironment, IUpdateable, IExitEnvironment
+public class HeroStepEnvironment : TerminaEnvironmentBase, IControl, IDrawable, IOpenEnvironment, IUpdateable, IExitEnvironment
 {
     private const char IGNORE_CHAR = '*';
     private const int GAP = 4;
@@ -52,7 +52,9 @@ public class HeroStepEnvironment : GameEnvironmentBase, IControl, IDrawable, IOp
                 GameContext.SetState(GameState.CivilizationAttack);
                 break;
             case ConsoleKey.Enter:
-                GameContext.Entities.GetEntity<AviableHeroes>().Value!.Walked(_activeHeroEntity.Value!.Hero!);
+                var hero = _activeHeroEntity.Value!.Hero!;
+                if (hero.X != _oldPos.X || hero.Y != _oldPos.Y)
+                    GameContext.Entities.GetEntity<AviableHeroes>().Value!.Walked(hero);
                 GameContext.SetState(GameState.HeroAttack);
                 break;
         }
@@ -96,7 +98,11 @@ public class HeroStepEnvironment : GameEnvironmentBase, IControl, IDrawable, IOp
         _damageAreaBgColor = hero.DamageAreaTexture.BackgroundColor;
         hero.DamageAreaTexture.BackgroundColor = ConsoleColor.DarkYellow;
 
-        Array.Fill(_maskTexture.Buffer, IGNORE_CHAR);
+        int maskStride = _maskTexture.Width + 1;
+        for (int row = 0; row < _maskTexture.Height; row++)
+        {
+            _maskTexture.Buffer.AsSpan(row * maskStride, _maskTexture.Width).Fill(IGNORE_CHAR);
+        }
         _maskTexture.BackgroundColor = hero.StepAreaTexture.BackgroundColor;
 
         int stride = hero.StepAreaTexture.Width + 1;
@@ -105,10 +111,15 @@ public class HeroStepEnvironment : GameEnvironmentBase, IControl, IDrawable, IOp
             for (int k = 0; k < hero.StepAreaTexture.Width; k++)
             {
                 char symbol = hero.StepAreaTexture.Buffer[stride * i + k];
-                if (!hero.StepAreaTexture.IgnoreSet.Contains(symbol))
+                if (hero.StepAreaTexture.IgnoreSet.Contains(symbol))
+                    continue;
+
+                int worldX = hero.StepAreaTexture.X + k;
+                int worldY = hero.StepAreaTexture.Y + i;
+                if (worldX >= 0 && worldX < _maskTexture.Width && worldY >= 0 && worldY < _maskTexture.Height)
                 {
-                    _validCoords.Add((hero.StepAreaTexture.X + k, hero.StepAreaTexture.Y + i));
-                    _maskTexture.SetSymbol(hero.StepAreaTexture.Y + i, hero.StepAreaTexture.X + k, ' ');
+                    _validCoords.Add((worldX, worldY));
+                    _maskTexture.TrySetSymbol(worldY, worldX, ' ');
                 }
             }
         }
@@ -118,28 +129,28 @@ public class HeroStepEnvironment : GameEnvironmentBase, IControl, IDrawable, IOp
             foreach (var h in bag.CivilizationModel.Heroes)
             {
                 _validCoords.Remove((h.Texture.X, h.Texture.Y));
-                _maskTexture.SetSymbol(h.Texture.Y, h.Texture.X, IGNORE_CHAR);
+                _maskTexture.TrySetSymbol(h.Texture.Y, h.Texture.X, IGNORE_CHAR);
             }
 
             foreach (var t in bag.CivilizationModel.Towers)
             {
                 _validCoords.Remove((t.Texture.X, t.Texture.Y));
-                _maskTexture.SetSymbol(t.Texture.Y, t.Texture.X, IGNORE_CHAR);
+                _maskTexture.TrySetSymbol(t.Texture.Y, t.Texture.X, IGNORE_CHAR);
             }
         }
 
         _validCoords.RemoveWhere(pos =>
         {
             bool ignore = !_mapNodeEntity.Value!.IsWalkableCoord(pos.X, pos.Y);
-            if (ignore) _maskTexture.SetSymbol(pos.Y, pos.X, IGNORE_CHAR);
+            if (ignore) _maskTexture.TrySetSymbol(pos.Y, pos.X, IGNORE_CHAR);
             return ignore;
         });
 
         _validCoords.Add((hero.Texture.X, hero.Texture.Y));
-        _maskTexture.SetSymbol(hero.Texture.Y, hero.Texture.X, ' ');
+        _maskTexture.TrySetSymbol(hero.Texture.Y, hero.Texture.X, ' ');
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
         var canvas = context.GetCanvasRequired();

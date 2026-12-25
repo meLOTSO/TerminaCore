@@ -10,10 +10,10 @@ public class VampyrKingHero : KingHeroBase
     public override bool[,] DamageAreaPart => Area.GetR2();
 
     public override int SummarizeValue { get; } = 1;
-    public override int Damage { get; } = 3;
+    public override int Damage { get; } = 4;
     public override int AttackPlus { get; } = 4;
     public override string Name { get; } = "Лорд Ночи";
-    public override int Health { get; protected set; } = 30;
+    public override int Health { get; protected set; } = 28;
     public override int Armor { get; } = 17;
 
     public VampyrKingHero()

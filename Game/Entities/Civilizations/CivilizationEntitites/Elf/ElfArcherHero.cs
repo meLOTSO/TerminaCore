@@ -22,12 +22,12 @@ public class ElfArcherHero : ArcherHeroBase
         {true, true, true, true, true, true, true},
     };
 
-    public override int Damage { get; } = 3;
+    public override int Damage { get; } = 5;
     public override int AttackPlus { get; } = 3;
     public override string Name { get; } = "Лесной рейнджер";
-    public override int Health { get; protected set; } = 12;
-    public override int Armor { get; } = 12;
-    public override int Cost { get; } = 3;
+    public override int Health { get; protected set; } = 8;
+    public override int Armor { get; } = 10;
+    public override int Cost { get; } = 9;
 
     public ElfArcherHero()
     {

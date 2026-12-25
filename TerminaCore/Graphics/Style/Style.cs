@@ -1,3 +1,5 @@
+using TerminaCore.Graphics.Enums;
+
 namespace TerminaCore.Graphics.Style;
 
 public static class Style

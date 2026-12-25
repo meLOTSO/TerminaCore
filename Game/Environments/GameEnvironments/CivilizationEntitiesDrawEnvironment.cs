@@ -1,10 +1,10 @@
 using Game.Entities.Civilizations;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 
-public class CivilizationEntitiesDrawEnvironment : GameEnvironmentBase, IDrawable
+public class CivilizationEntitiesDrawEnvironment : TerminaEnvironmentBase, IDrawable
 {
     private Entity<CivilizationsInterface> _civilizationsInterfaceEntity = null!;
 
@@ -17,7 +17,7 @@ public class CivilizationEntitiesDrawEnvironment : GameEnvironmentBase, IDrawabl
         }
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
 

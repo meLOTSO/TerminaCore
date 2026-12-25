@@ -4,12 +4,12 @@ using Game.Display;
 using TerminaCore.Debug;
 using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Enums;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 
-public class MenuEnvironment : GameEnvironmentBase, IDrawable, IControl
+public class MenuEnvironment : TerminaEnvironmentBase, IDrawable, IControl
 {
     public Radio Radio { get; private set; }
     public ModelNode MenuNode { get; set; } = null!;
@@ -45,7 +45,7 @@ public class MenuEnvironment : GameEnvironmentBase, IDrawable, IControl
         MenuNode.ForEachBFS(node => context.Draw(node.Texture));
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
         Radio = new Radio(12, 3);

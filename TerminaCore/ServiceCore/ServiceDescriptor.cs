@@ -17,4 +17,8 @@ public class ServiceDescriptor : IEquatable<ServiceDescriptor>
     {
         return ServiceType == other?.ServiceType;
     }
+
+    public override bool Equals(object? obj) => Equals(obj as ServiceDescriptor);
+
+    public override int GetHashCode() => ServiceType.GetHashCode();
 }

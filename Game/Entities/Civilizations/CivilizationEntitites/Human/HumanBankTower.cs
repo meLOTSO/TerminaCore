@@ -7,11 +7,11 @@ namespace Game.Entities.Civilizations.CivilizationEntities.Human;
 
 public class HumanBankTower : BankTowerBase
 {
-    public override int SummarizeValue { get; } = 2;
+    public override int SummarizeValue { get; } = 3;
     public override string Name { get; } = "Казначейство";
-    public override int Cost { get; } = 9;
-    public override int Health { get; protected set; } = 30;
-    public override int Armor { get; } = 12;
+    public override int Cost { get; } = 8;
+    public override int Health { get; protected set; } = 13;
+    public override int Armor { get; } = 11;
 
     public HumanBankTower(BankCore bankCore) : base(bankCore)
     {

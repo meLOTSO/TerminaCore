@@ -20,11 +20,11 @@ public class ElfWarriorHero : WarriorHeroBase
         {true, true, true},
     };
 
-    public override int Damage { get; } = 2;
-    public override int AttackPlus { get; } = 1;
+    public override int Damage { get; } = 4;
+    public override int AttackPlus { get; } = 2;
     public override string Name { get; } = "Эльфийский танцор клинка";
-    public override int Cost { get; } = 6;
-    public override int Health { get; protected set; } = 14;
+    public override int Cost { get; } = 7;
+    public override int Health { get; protected set; } = 12;
     public override int Armor { get; } = 14;
 
     public ElfWarriorHero()

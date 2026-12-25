@@ -6,14 +6,14 @@ using Game.Textures;
 using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Enums;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 using TerminaCore.Graphics.Style;
 
-public class TryAttackEnemyEnvironment : GameEnvironmentBase, IControl, IDrawable, IUpdateable, IOpenEnvironment, IExitEnvironment
+public class TryAttackEnemyEnvironment : TerminaEnvironmentBase, IControl, IDrawable, IUpdateable, IOpenEnvironment, IExitEnvironment
 {
     private const int GAP = 4;
     private const ConsoleColor LABEL_FG_COLOR = ConsoleColor.Gray;
@@ -30,6 +30,7 @@ public class TryAttackEnemyEnvironment : GameEnvironmentBase, IControl, IDrawabl
     private int _attackResult = 0;
     private Entity<CivilizationsInterface> _civilizationInterfaceEntity = null!;
     private Entity<ActiveHero> _activeHeroEntity = null!;
+    private Entity<AviableHeroes> _heroesEntity = null!;
 
     private ModelNode _btnLabelsNode = null!;
 
@@ -55,7 +56,7 @@ public class TryAttackEnemyEnvironment : GameEnvironmentBase, IControl, IDrawabl
     private Texture _firstNumTexture = new Texture(4, 4) { IgnoreSet = [] };
     private Texture _secondNumTexture = new Texture(4, 4) { IgnoreSet = [] };
     private Texture _backgroundTexture = null!;
-    string _resultEnemyHealth => Math.Clamp(_activeHeroEntity.Value!.Enemy!.Health, 0, 99).ToString().PadLeft(2);
+    string _resultEnemyHealth => Math.Clamp(_activeHeroEntity.Value!.Enemy!.Health - _activeHeroEntity.Value!.Hero!.Damage, 0, 99).ToString().PadLeft(2);
     private bool _showBtnLabels = false;
 
     public TryAttackEnemyEnvironment()
@@ -69,6 +70,7 @@ public class TryAttackEnemyEnvironment : GameEnvironmentBase, IControl, IDrawabl
         {
             timer.Stop();
             _showBtnLabels = true;
+            _activeHeroEntity.Value!.Enemy!.GetDamage(_activeHeroEntity.Value!.Hero!.Damage);
             return;
         }
         int index = _damageTimeoutCount % _enemyHealthTexture.Width;
@@ -97,11 +99,9 @@ public class TryAttackEnemyEnvironment : GameEnvironmentBase, IControl, IDrawabl
 
     private void TimeoutCountAppliedHandler()
     {
-        var hero = _activeHeroEntity.Value!.Hero!;
         var enemy = _activeHeroEntity.Value!.Enemy!;
         if (_attackResult >= enemy.Armor)
         {
-            enemy.GetDamage(hero.Damage);
             _damageTimer.Start();
         }
         else _showBtnLabels = true;
@@ -138,7 +138,10 @@ public class TryAttackEnemyEnvironment : GameEnvironmentBase, IControl, IDrawabl
     {
         if (controlContext.Key == ConsoleKey.Enter && _showBtnLabels)
         {
-            GameContext.SetState(GameState.CivilizationAttack);
+            if (_heroesEntity.Value!.Heroes.Count == 0)
+                GameContext.SetState(GameState.CivilizationMenu);
+            else
+                GameContext.SetState(GameState.CivilizationAttack);
         }
     }
 
@@ -218,13 +221,14 @@ public class TryAttackEnemyEnvironment : GameEnvironmentBase, IControl, IDrawabl
         _enemyHealthTexture.ForegroundColor = LABEL_FG_COLOR;
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
         var canvas = context.GetCanvasRequired();
 
         _civilizationInterfaceEntity = context.Entities.GetEntity<CivilizationsInterface>();
         _activeHeroEntity = context.Entities.GetEntity<ActiveHero>();
+        _heroesEntity = context.Entities.GetEntity<AviableHeroes>();
         _backgroundTexture = new Texture(canvas.Width, canvas.Height, backgroundColor: ConsoleColor.DarkYellow) { IgnoreSet = [] };
 
         InitializeBtnLabels(canvas);

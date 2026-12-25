@@ -12,10 +12,10 @@ using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Enums;
 using TerminaCore.DOMCore.Style;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 using TerminaCore.Graphics.Style;
 
@@ -49,7 +49,7 @@ internal class CivilizationDisplayValue
         => (EntityType, Icon, Label, Damage, Health, Armor, Strong, Bank, Cost, BgTexture) = (entityType, icon, label, damage, health, armor, strong, bank, cost, bgTexture);
 }
 
-public class CivilizationBuyEnvironment : GameEnvironmentBase, IControl, IDrawable, IOpenEnvironment, IExitEnvironment
+public class CivilizationBuyEnvironment : TerminaEnvironmentBase, IControl, IDrawable, IOpenEnvironment, IExitEnvironment
 {
     private const int GAP = 4;
     private const int LABEL_LENGTH = 28;
@@ -180,7 +180,7 @@ public class CivilizationBuyEnvironment : GameEnvironmentBase, IControl, IDrawab
         }
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
         var canvas = context.GetCanvasRequired();

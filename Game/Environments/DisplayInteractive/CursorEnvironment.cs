@@ -1,14 +1,14 @@
 using System.Runtime.InteropServices;
 using Game.Display.Abstract;
-using TerminaCore.GameCore.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 
 namespace Game.Environments.DisplayInteractive;
 
-public class CursorEnvironment : GameEnvironmentBase, IUpdateable, IDrawable, IControl, IExitEnvironment
+public class CursorEnvironment : TerminaEnvironmentBase, IUpdateable, IDrawable, IControl, IExitEnvironment
 {
     private char _cursorSymbol = '↑';
     private ConsoleColor? _color = ConsoleColor.White;
@@ -138,8 +138,9 @@ public class CursorEnvironment : GameEnvironmentBase, IUpdateable, IDrawable, IC
         if (t?.Tag is IMouseMoveReactable mouseMove)
         {
             mouseMove.MouseMove();
-            if (t != _mouseMovedOn)
+            if (!ReferenceEquals(mouseMove, _mouseMovedOn))
             {
+                _mouseMovedOn?.FocusOut();
                 _mouseMovedOn = mouseMove;
                 mouseMove.FocusIn();
             }
@@ -151,7 +152,7 @@ public class CursorEnvironment : GameEnvironmentBase, IUpdateable, IDrawable, IC
         }
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
 

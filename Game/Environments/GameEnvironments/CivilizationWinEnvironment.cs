@@ -3,13 +3,13 @@ using Game.Textures;
 using TerminaCore.DOMCore;
 using TerminaCore.DOMCore.Enums;
 using TerminaCore.EntityCore;
-using TerminaCore.GameCore.Abstract;
-using TerminaCore.GameCore.Abstract.GameBasicFunctional;
-using TerminaCore.GameCore.Contexts;
-using TerminaCore.GameCore.Extensions;
+using TerminaCore.TerminaApplicationCore.Abstract;
+using TerminaCore.TerminaApplicationCore.Abstract.GameBasicFunctional;
+using TerminaCore.TerminaApplicationCore.Contexts;
+using TerminaCore.TerminaApplicationCore.Extensions;
 using TerminaCore.Graphics;
 
-public class CivilizationWinEnvironment : GameEnvironmentBase, IDrawable, IControl, IOpenEnvironment
+public class CivilizationWinEnvironment : TerminaEnvironmentBase, IDrawable, IControl, IOpenEnvironment
 {
     private Entity<CivilizationWinInfo> _civilizationWinInfoEntity = null!;
     private Entity<MapNode> _mapNodeEntity = null!;
@@ -46,7 +46,7 @@ public class CivilizationWinEnvironment : GameEnvironmentBase, IDrawable, IContr
         _civNameTexture.WriteToBuffer(bag.CivilizationName);
     }
 
-    public override void Initialize(GameContext context)
+    public override void Initialize(TerminaApplicationContext context)
     {
         base.Initialize(context);
         var canvas = context.GetCanvasRequired();
